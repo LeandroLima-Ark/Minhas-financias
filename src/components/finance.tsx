@@ -26,6 +26,7 @@ import {
 } from "@/lib/ledger";
 import Link from "next/link";
 import {useWorkspace} from "./workspace";
+import {Agenda} from "./agenda";
 import {Statement} from "./statement";
 import {Movements} from "./movements";
 import { Budget } from "@/components/budget";
@@ -35,6 +36,7 @@ const titles={home:"Visão geral",list:"Extrato",calendar:"Agenda",budget:"Orça
 export function Finance({view}:{view:keyof typeof titles}) {
   const { data, save, loading, error, saving, refresh, cloud,month,setMonth } = useWorkspace();
   const today = localDay();
+  const [initialMode,setInitialMode]=useState("single");
   const [draft, setDraft] = useState<{ item: Row; commit: typeof save } | null>(
     null,
   );
@@ -55,7 +57,8 @@ export function Finance({view}:{view:keyof typeof titles}) {
   const list = rows(data, month);
   const { income, expense, balance, forecast } = totals(list);
   const pending = list.filter((r) => !r.done).reverse();
-  function create(kind: Row["kind"]) {
+  function create(kind: Row["kind"],mode="single") {
+    setInitialMode(mode);
     setItem({
       kind,
       id: "",
@@ -63,7 +66,7 @@ export function Finance({view}:{view:keyof typeof titles}) {
       title: "",
       date: inMonth(today, month),
       cents: 0,
-      done: month <= today.slice(0, 7),
+      done: mode==="single" && month <= today.slice(0, 7),
       monthly: false,
     });
   }
@@ -181,10 +184,12 @@ export function Finance({view}:{view:keyof typeof titles}) {
 </>}
 {view==="budget"&&<Budget data={data} list={list} save={save}/>}
 {view==="list"&&<Statement key={month} list={list} edit={setItem}/>}
-{view==="calendar"&&<section className="panel"><Movements items={pending} edit={setItem} empty="Tudo em dia neste mês."/></section>}
+{view==="calendar"&&<Agenda list={list} edit={setItem} create={mode=>create("expense",mode)}/>}
 {item && (
         <Editor
           item={item}
+          initialMode={item.id?"single":initialMode}
+          saving={saving}
           close={() => setItem(null)}
           remove={async (future) => {
             if (
@@ -229,4 +234,5 @@ export function Finance({view}:{view:keyof typeof titles}) {
     </>
   );
 }
+
 

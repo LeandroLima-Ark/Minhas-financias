@@ -550,3 +550,9 @@ progress { appearance: none; border-radius: 8px; overflow: hidden; }
 .filters .search,.filters select:last-child{grid-column:1/-1}
 .filters select {font-size:13px;padding-inline:7px}
 }
+.agenda-summary,.switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.agenda-summary {margin-bottom:16px}
+.agenda-summary strong {display:block;letter-spacing:-.025em;font-size:clamp(15px,3.5vw,25px);overflow-wrap:anywhere}
+.switcher .choice {padding-inline:2px;margin:0;font-size:clamp(12px,3vw,14px)}
+.switcher small {font-size:12px}
+@media(max-width:520px){.agenda-summary{padding-inline:10px}.agenda-summary small{font-size:12px}}

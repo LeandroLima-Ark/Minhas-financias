@@ -15,11 +15,15 @@ import {
 
 export function Editor({
   item,
+  initialMode,
+  saving,
   close,
   submit,
   remove,
 }: {
   item: Row;
+  initialMode:string;
+  saving:boolean;
   close: () => void;
   submit: (entry: Entry, monthly: boolean, plan?: Installments) => void;
   remove: (future: boolean) => void;
@@ -27,7 +31,7 @@ export function Editor({
   const dialog = useRef<HTMLDialogElement>(null);
   const [kind, setKind] = useState(item.kind);
   const [error, setError] = useState("");
-  const [mode, setMode] = useState("single");
+  const [mode, setMode] = useState(initialMode);
   const [amount, setAmount] = useState(
     item.cents ? (item.cents / 100).toFixed(2).replace(".", ",") : "",
   );
@@ -86,7 +90,7 @@ export function Editor({
       >
         <div className="bar">
           <h2 id="editor-title">
-            {item.id ? "Editar lançamento" : "Novo lançamento"}
+            {item.id ? "Editar lançamento" : split ? "Nova compra parcelada" : income ? "Nova receita" : "Nova despesa"}
           </h2>
           <button type="button" aria-label="Fechar" onClick={close}>
             <X />
@@ -110,6 +114,32 @@ export function Editor({
             </button>
           ))}
         </div>
+        {!item.id && (
+          <div className="flex gap-2" role="group" aria-label="Frequência">
+            {["single", "monthly", ...(!income ? ["split"] : [])].map(
+              (value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="choice flex-1 px-1!"
+                  aria-pressed={mode === value}
+                  onClick={() => {
+                    setMode(value);
+                    setError("");
+                  }}
+                >
+                  {value === "split"
+                    ? "Parcelada"
+                    : value === "monthly"
+                      ? "Mensal"
+                      : income
+                        ? "Única"
+                        : "À vista"}
+                </button>
+              ),
+            )}
+          </div>
+        )}
         <label>
           Descrição
           <input
@@ -149,32 +179,6 @@ export function Editor({
             ))}
           </select>
         </label>
-        {!item.id && (
-          <div className="flex gap-2" role="group" aria-label="Frequência">
-            {["single", "monthly", ...(!income ? ["split"] : [])].map(
-              (value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className="choice flex-1 px-1!"
-                  aria-pressed={mode === value}
-                  onClick={() => {
-                    setMode(value);
-                    setError("");
-                  }}
-                >
-                  {value === "split"
-                    ? "Parcelada"
-                    : value === "monthly"
-                      ? "Mensal"
-                      : income
-                        ? "Única"
-                        : "À vista"}
-                </button>
-              ),
-            )}
-          </div>
-        )}
         {split && (
           <div className="grid grid-cols-2 gap-3">
             <label>
@@ -274,8 +278,9 @@ export function Editor({
             {error}
           </p>
         )}
-        <button className="action">Salvar lançamento</button>
-        {item.id && (
+        <button className="action" disabled={saving}>{saving?"Salvando…":item.id?"Salvar alterações":split?"Salvar compra":income?"Salvar receita":"Salvar despesa"}</button>
+        {item.id && <details className="text-center"><summary className="negative py-2">Excluir lançamento</summary>
+        <div className="grid gap-4 py-3">
           <button
             type="button"
             className="negative flex items-center justify-center gap-2"
@@ -284,7 +289,6 @@ export function Editor({
             <Trash2 size={16} />
             {item.monthly ? "Excluir só este mês" : "Excluir lançamento"}
           </button>
-        )}
         {item.monthly && (
           <button
             type="button"
@@ -294,7 +298,9 @@ export function Editor({
             Excluir este mês e os seguintes
           </button>
         )}
+        </div></details>}
       </form>
     </dialog>
   );
 }
+
