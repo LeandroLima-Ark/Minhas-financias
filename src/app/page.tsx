@@ -16,6 +16,7 @@ export default function Home(){
  if(!data)return <p role="status">{loading?"Carregando…":"Não foi possível ler o armazenamento local."}</p>;
  const list=rows(data,month);
  const {income,expense,balance,forecast}=totals(list);
+ const pending=list.filter(r=>!r.done).reverse();
  const visible=list.filter(r=>(!filter||(filter==="pending"?!r.done:r.kind===filter))&&
    (r.title+" "+r.category).toLowerCase().includes(query.trim().toLowerCase()));
  function create(kind:Row["kind"]){
@@ -43,6 +44,9 @@ export default function Home(){
  <strong>{money(inc?income:expense)}</strong>
  <small>{inc?"A receber":"A pagar"} {money(list.reduce((sum,r)=>sum+(!r.done&&r.kind===kind?r.cents:0),0))}</small></div>})}
  </section>
+ {pending.length>0&&<button className="notice" onClick={()=>{setFilter("pending");setQuery("")}}>
+ <CalendarDays size={18}/><span>{pending.length} pendente(s) · {pending.filter(r=>r.date<today).length} em atraso</span>
+ <b>{pending[0].title} · dia {pending[0].date.slice(8)}</b><ChevronRight size={17}/></button>}
  <div className="details">
  <section className="panel">
  <div className="bar"><h2>Movimentações</h2><select className="filter" aria-label="Filtrar movimentações" value={filter} onChange={e=>setFilter(e.target.value)}>
@@ -56,16 +60,17 @@ export default function Home(){
  return <div className="line" key={r.id}>
  <button title={r.done?"Marcar como pendente":inc?"Marcar como recebido":"Marcar como pago"} onClick={()=>save(change(data,r,{...r,done:!r.done}))}>{r.done?<CircleCheck className="positive"/>:<Circle/>}</button>
  <button className="bar flex-1 min-w-0 text-left" onClick={()=>setItem(r)}>
- <div className="min-w-0"><b className="block break-words">{r.title}</b><small>{r.date.slice(8)}/{r.date.slice(5,7)} · {r.category} · <span className={status==="Em atraso"?"negative":""}>{status}</span></small></div>
+ <div className="min-w-0"><b className="block break-words">{r.title}</b><small>{r.date.slice(8)}/{r.date.slice(5,7)} · {r.category} {r.monthly&&"· Mensal"} · <span className={status==="Em atraso"?"negative":""}>{status}</span></small></div>
  <b className={inc?"positive":"negative"}>{inc?"+":"−"} {money(r.cents)}</b><Pencil size={15}/></button>
  </div>})}
  </section>
  </div>
  {item&&<Editor item={item} close={()=>setItem(null)} remove={future=>{
-   if(confirm("Excluir este lançamento?")&&save(change(data,item,null,future)))setItem(null);
+   if(confirm(future?"Excluir esta ocorrência e todas as seguintes, inclusive as já confirmadas?":"Excluir este lançamento?")&&save(change(data,item,null,future)))setItem(null);
  }} submit={(entry,monthly)=>{
    const next=item.id?change(data,item,entry):{...data,entries:[{...entry,id:crypto.randomUUID(),monthly,changes:{}},...data.entries]};
    if(save(next)){setMonth(entry.date.slice(0,7));setQuery("");setFilter("");setItem(null)}
  }}/>}
  </>
 }
+
