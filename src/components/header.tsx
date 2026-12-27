@@ -3,10 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { HomeIcon, ProfileIcon } from "./icons";
+import {House, ArrowLeftRight, CalendarDays, ChartPie, Settings, type LucideIcon} from "lucide-react";
 import site from "@/site.json";
 
-const icons: Record<string, typeof HomeIcon> = { home: HomeIcon, profile: ProfileIcon };
+const icons: Record<string,LucideIcon> = {home:House,list:ArrowLeftRight,calendar:CalendarDays,budget:ChartPie,settings:Settings};
 
 export function Brand() {
   return <span className="brand">
@@ -22,9 +22,9 @@ export function Header() {
       <Link href="/" aria-label={site.name + " — página inicial"}><Brand /></Link>
       <nav aria-label="Principal">
         {site.navigation.map(item => {
-          const Icon = icons[item.icon] ?? HomeIcon;
+          const Icon = icons[item.icon] ?? House;
           return <Link key={item.path} href={item.path} aria-current={path === item.path ? "page" : undefined}>
-            <Icon />{item.label}
+            <Icon aria-hidden size={19}/>{item.label}
           </Link>;
         })}
       </nav>

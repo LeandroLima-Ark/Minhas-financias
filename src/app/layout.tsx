@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { SupabaseProvider } from "@/lib/supabase";
 import { Header } from "@/components/header";
 import { Access } from "@/components/access";
+import {Workspace} from "@/components/workspace";
 import site from "@/site.json";
 import "./globals.css";
 
@@ -52,10 +53,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 : undefined
             }
           >
-            <Header />
+            <Workspace><Header />
             <main className="page mx-auto w-full max-w-[1120px]">
               {children}
-            </main>
+            </main></Workspace>
           </Access>
         </SupabaseProvider>
       </body>

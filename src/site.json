@@ -11,9 +11,24 @@
       "icon": "home"
     },
     {
+      "path": "/extrato",
+      "label": "Extrato",
+      "icon": "list"
+    },
+    {
+      "path": "/agenda",
+      "label": "Agenda",
+      "icon": "calendar"
+    },
+    {
+      "path": "/orcamento",
+      "label": "Orçamento",
+      "icon": "budget"
+    },
+    {
       "path": "/configuracoes",
-      "label": "Configurações",
-      "icon": "profile"
+      "label": "Ajustes",
+      "icon": "settings"
     }
   ]
 }

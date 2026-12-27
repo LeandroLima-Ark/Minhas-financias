@@ -5,10 +5,10 @@ import { Download, Upload } from "lucide-react";
 import { decode } from "@/lib/backup";
 import { localDay } from "@/lib/ledger";
 import { useAuth } from "@/lib/supabase";
-import { useLedger } from "@/lib/use-ledger";
+import { useWorkspace } from "./workspace";
 
 export function Backup() {
-  const { data, save, loading, cloud, error, saving, refresh } = useLedger();
+  const { data, save, loading, cloud, error, saving, refresh } = useWorkspace();
   const { user } = useAuth();
   const [message, setMessage] = useState("");
   return (
