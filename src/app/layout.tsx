@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (Boolean(url) !== Boolean(key) || (key && !key.startsWith("sb_publishable_"))) {
     throw new Error("Configure a URL e a chave pública sb_publishable_ do Supabase.");
   }
@@ -36,5 +36,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
+
 
 
