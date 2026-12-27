@@ -4,7 +4,7 @@ Projeto independente em Next.js e TypeScript, com PWA e Docker. Controle mensal 
 
 ## Navegação
 
-- **Início** mostra o saldo, a previsão e os vencimentos em aberto.
+- **Início** mostra o saldo, a previsão e todas as receitas e despesas do mês selecionado, da data mais recente para a mais antiga.
 - **Extrato** agrupa os lançamentos por dia e combina busca, tipo, situação e categoria.
 - **Agenda** organiza pendências por vencimento e separa lançamentos fixos e parcelas.
 - **Orçamento** mostra a distribuição de despesas e permite ajustar limites mensais.

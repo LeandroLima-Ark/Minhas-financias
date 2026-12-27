@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  CalendarCheck,
+  History,
   Wallet,
 } from "lucide-react";
 import {
@@ -77,7 +77,6 @@ export function Finance({ view }: { view: keyof typeof titles }) {
     );
   const list = rows(data, month);
   const { income, expense, balance, forecast } = totals(list);
-  const pending = list.filter((r) => !r.done).reverse();
   function create(kind: Row["kind"], mode = "single") {
     setInitialMode(mode);
     setItem({
@@ -242,33 +241,27 @@ export function Finance({ view }: { view: keyof typeof titles }) {
             })}
           </section>
 
-          <div className="dashboard">
-            <section className="panel">
-              <div className="bar">
-                <h2>
-                  <CalendarCheck size={19} />
-                  Vencimentos em aberto
+          <section className="panel history" aria-labelledby="history-title">
+            <div className="bar">
+              <div>
+                <h2 id="history-title">
+                  <History size={19} aria-hidden />
+                  Histórico do mês
                 </h2>
-                <Link href="/agenda">Ver agenda</Link>
+                {list.length > 0 && (
+                  <small>
+                    {list.length} {list.length === 1 ? "lançamento" : "lançamentos"}
+                  </small>
+                )}
               </div>
-              <Movements
-                items={pending.slice(0, 4)}
-                edit={setItem}
-                empty="Tudo em dia neste mês."
-              />
-            </section>
-            <section className="panel">
-              <div className="bar">
-                <h2>Lançamentos confirmados</h2>
-                <Link href="/extrato">Ver extrato</Link>
-              </div>
-              <Movements
-                items={list.filter((r) => r.done).slice(0, 4)}
-                edit={setItem}
-                empty="Nenhum pagamento ou recebimento confirmado."
-              />
-            </section>
-          </div>
+              <Link href="/extrato">Ver extrato</Link>
+            </div>
+            <Movements
+              items={list}
+              edit={setItem}
+              empty="Nenhuma receita ou despesa neste mês."
+            />
+          </section>
         </>
       )}
       {view === "budget" && <Budget data={data} list={list} save={save} />}
