@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { empty, parseMoney, rows, totals, change, shift } from "../src/lib/ledger.ts";
+import { createSeries, empty, parseMoney, rows, totals, change, shift } from "../src/lib/ledger.ts";
 
 const salary = {
   id: "1", kind: "income", category: "Salário", title: "Salário",
@@ -42,4 +42,35 @@ test("pular um mês e encerrar uma série preservam o histórico", () => {
   assert.equal(rows(stopped, "2024-01").length, 1);
   assert.equal(rows(stopped, "2024-03").length, 0);
   assert.equal(rows(stopped, "2025-05").length, 0);
+});
+
+const purchase = {
+  title: "Compra", category: "Compras", kind: "expense",
+  cents: 10000, date: "2026-12-31", done: false,
+};
+
+test("parcelamento conserva centavos, histórico pago e último vencimento", () => {
+  const entry = createSeries("p", purchase, false, {count: 3, paid: 1});
+  const ledger = {...empty, entries: [entry]};
+  const installments = ["2026-12", "2027-01", "2027-02"].flatMap(m => rows(ledger,m));
+  assert.deepEqual(installments.map(i=>i.cents), [3334,3333,3333]);
+  assert.deepEqual(installments.map(i=>i.done), [true,false,false]);
+  assert.equal(installments[2].date, "2027-02-28");
+  assert.deepEqual(installments[2].installment, {number: 3, count: 3});
+  assert.equal(rows(ledger,"2027-03").length, 0);
+  const second = installments[1];
+  const updated = change(ledger, second, {...second,done:true});
+  assert.equal(totals(rows(updated,"2027-01")).expense,3333);
+  assert.equal(totals(rows(updated,"2027-02")).expense,0);
+  assert.equal(rows(change(updated,second,null,true),"2027-02").length,0);
+});
+
+test("parcelamento pode estar em aberto ou quitado e rejeita contagens inválidas", () => {
+  for (const paid of [0, 2]) {
+    const entries = [createSeries("p",purchase,false,{count:2,paid})];
+    for (const month of ["2026-12","2027-01"])
+      assert.equal(rows({...empty,entries},month)[0].done,paid===2);
+  }
+  for(const [count,paid] of [[2,3],[1,0],[2,-1],[2.5,0],[2,0.5],[10001,0]])
+    assert.throws(()=>createSeries("p",purchase,false,{count,paid}));
 });
