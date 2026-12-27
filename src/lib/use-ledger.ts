@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useAuth } from "./supabase";
-import {decode} from "./backup";
+import { decode } from "./backup";
 import { empty, type Ledger } from "./ledger";
 
 function subscribe(refresh: () => void) {
@@ -13,15 +13,25 @@ function subscribe(refresh: () => void) {
 }
 
 export function useLedger() {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const key = "financas:v1:" + (user?.id ?? "local");
-  const raw = useSyncExternalStore(subscribe, () => {
-    try { return localStorage.getItem(key); } catch { return ""; }
-  }, () => undefined);
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return "";
+      }
+    },
+    () => undefined,
+  );
   let data: Ledger | undefined;
   try {
     if (raw !== undefined) data = raw === null ? empty : decode(raw);
-  } catch { /* Preserva os dados em caso de erro de leitura. */ }
+  } catch {
+    /* Preserva os dados em caso de erro de leitura. */
+  }
 
   function save(next: Ledger) {
     try {
@@ -38,6 +48,5 @@ export function useLedger() {
       return false;
     }
   }
-  return {data, save, loading:raw === undefined};
+  return { data, save, loading: raw === undefined };
 }
-
