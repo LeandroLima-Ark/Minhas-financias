@@ -12,8 +12,8 @@ export function Backup() {
   const { user } = useAuth();
   const [message, setMessage] = useState("");
   return (
-    <section className="panel grid gap-4 mt-5">
-      <h2>Backup dos dados</h2>
+    <section className="panel grid gap-4 content-start">
+      <h2>Backup e importação</h2>
       <p>
         {cloud
           ? "A restauração altera os dados da conta em todos os dispositivos."
@@ -92,7 +92,7 @@ export function Backup() {
           Importar histórico deste navegador
         </button>
       )}
-      <label>
+      <details><summary className="py-2">Restaurar backup</summary><p className="negative my-3">O arquivo escolhido substituirá os dados atuais após sua confirmação.</p><label>
         <span className="flex gap-2">
           <Upload size={18} />
           Restaurar arquivo JSON
@@ -120,7 +120,7 @@ export function Backup() {
             }
           }}
         />
-      </label>
+      </label></details>
       {error && (
         <p role="alert">
           {error} {cloud && <button onClick={refresh}>Tentar novamente</button>}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+
 import {
   categories,
   money,
@@ -54,20 +54,14 @@ export function Budget({
     return color + " " + start + "deg " + angle + "deg";
   });
   return (
-    <section className="panel">
+    <section className="panel budget">
       <div className="bar">
-        <h2>Gastos por categoria</h2>
-        <button
-          className="add"
-          aria-label="Configurar limites"
-          onClick={() => setEditing(!editing)}
-        >
-          <SlidersHorizontal size={17} />
-        </button>
+        <h2>{editing?"Limites mensais":"Gastos por categoria"}</h2>
+        {!editing&&<button className="action" onClick={()=>setEditing(true)}>{Object.keys(data.limits).length?"Editar limites":"Definir limites"}</button>}
       </div>
       {editing ? (
         <form
-          className="grid gap-2 mt-4"
+          className="limits-form grid gap-2 mt-4"
           onSubmit={async (e) => {
             e.preventDefault();
             const fields = new FormData(e.currentTarget);
@@ -113,6 +107,7 @@ export function Budget({
         </form>
       ) : (
         <>
+          <div className="budget-content"><div className="budget-overview">
           <div
             className="budget-ring"
             style={{
@@ -126,8 +121,11 @@ export function Budget({
               <b>{money(total)}</b>
             </div>
           </div>
+          <small>Inclui despesas pagas e pendentes.</small>
+          </div><div>
+          {!groups.length&&<div className="empty"><b>Planeje os gastos do mês</b>Defina um limite para cada categoria ou adicione uma despesa.</div>}
           {groups.map(({ name, limit, amount, color }) => (
-            <div key={name} className="mb-4">
+            <div key={name} className="budget-row">
               <div className="bar">
                 <span>
                   <i style={{ background: color }} />
@@ -138,7 +136,7 @@ export function Budget({
               {limit > 0 && (
                 <>
                   <progress
-                    className="block w-full h-2 my-2"
+                    aria-label={"Uso do limite de "+name} className="block w-full h-2 my-2"
                     style={{ color: amount > limit ? "#ff91a1" : color }}
                     value={Math.min(amount, limit)}
                     max={limit}
@@ -153,17 +151,7 @@ export function Budget({
               )}
             </div>
           ))}
-          <small className="block text-center">
-            {groups.length
-              ? "Inclui despesas pagas e pendentes."
-              : "Suas despesas aparecerão aqui."}
-          </small>
-          <button
-            className="positive w-full mt-4 font-semibold"
-            onClick={() => setEditing(true)}
-          >
-            Definir limites mensais
-          </button>
+          </div></div>
         </>
       )}
     </section>
