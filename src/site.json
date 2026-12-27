@@ -1,0 +1,19 @@
+{
+  "name": "Minhas Finanças",
+  "description": "Resumo de receitas, despesas e saldo mensal.",
+  "theme": "#080f20",
+  "background": "#070e1e",
+  "accent": "#70e5bf",
+  "navigation": [
+    {
+      "path": "/",
+      "label": "Início",
+      "icon": "home"
+    },
+    {
+      "path": "/configuracoes",
+      "label": "Configurações",
+      "icon": "profile"
+    }
+  ]
+}
