@@ -29,10 +29,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SupabaseProvider url={url} publishableKey={key}>
           <Access>
             <Header />
-            <main className="page mx-auto w-full max-w-3xl">{children}</main>
+            <main className="page mx-auto w-full max-w-[1120px]">{children}</main>
           </Access>
         </SupabaseProvider>
       </body>
     </html>
   );
 }
+

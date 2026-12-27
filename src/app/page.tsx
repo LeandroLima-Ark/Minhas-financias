@@ -1,30 +1,71 @@
-import Link from "next/link";
+"use client";
 
-export default function Home() {
-  return (
-    <>
-      <h1 className="mb-5 text-2xl font-bold tracking-tight">Resumo mensal</h1>
-      <section className="rounded-3xl border border-slate-700 bg-linear-to-br from-teal-950 to-slate-900 p-6 sm:p-8">
-        <h2 className="text-sm text-teal-100">Saldo do mês</h2>
-        <p className="mt-2 text-4xl font-semibold tracking-tight">R$ 0,00</p>
-        <dl className="mt-7 grid grid-cols-2 gap-3 border-t border-white/15 pt-5">
-          <div>
-            <dt className="text-sm text-emerald-300">Receitas</dt>
-            <dd className="mt-1 text-xl font-medium">R$ 0,00</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-rose-300">Despesas</dt>
-            <dd className="mt-1 text-xl font-medium">R$ 0,00</dd>
-          </div>
-        </dl>
-      </section>
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold">Movimentações</h2>
-        <p className="mt-3 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-8 text-center text-slate-300">
-          Nenhuma movimentação neste mês.
-        </p>
-      </section>
-      <Link href="/configuracoes" className="action mt-6">Configurações e instalação</Link>
-    </>
-  );
+import {useState} from "react";
+import {ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Plus, ReceiptText, Wallet, Circle, CircleCheck, Pencil, Search} from "lucide-react";
+import {categories, change, inMonth,localDay,money,rows,shift,totals,type Row} from "@/lib/ledger";
+import {useLedger} from "@/lib/use-ledger";
+import {Editor} from "@/components/editor";
+
+export default function Home(){
+ const {data,save,loading}=useLedger();
+ const today=localDay();
+ const [month,setMonth]=useState(today.slice(0,7));
+ const [item,setItem]=useState<Row|null>(null);
+ const [query,setQuery]=useState("");
+ const [filter,setFilter]=useState("");
+ if(!data)return <p role="status">{loading?"Carregando…":"Não foi possível ler o armazenamento local."}</p>;
+ const list=rows(data,month);
+ const {income,expense,balance,forecast}=totals(list);
+ const visible=list.filter(r=>(!filter||(filter==="pending"?!r.done:r.kind===filter))&&
+   (r.title+" "+r.category).toLowerCase().includes(query.trim().toLowerCase()));
+ function create(kind:Row["kind"]){
+   setItem({kind,id:"",category:categories[kind][0],title:"",date:inMonth(today,month),cents:0,done:month<=today.slice(0,7),monthly:false});
+ }
+ return <>
+ <div className="bar heading">
+ <h1>Visão geral</h1>
+ <div className="period">
+ <button aria-label="Mês anterior" disabled={month==="1900-01"} onClick={()=>setMonth(shift(month,-1))}><ChevronLeft/></button>
+ <button title="Voltar ao mês atual" onClick={()=>setMonth(today.slice(0,7))}><CalendarDays size={17}/>{new Date(month+"-01T12:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</button>
+ <button aria-label="Próximo mês" disabled={month==="9999-12"} onClick={()=>setMonth(shift(month,1))}><ChevronRight/></button>
+ </div>
+ <button className="action" onClick={()=>create("expense")}><Plus size={19}/>Novo lançamento</button>
+ </div>
+ <section className="summary">
+ <div className="panel hero">
+ <svg viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:26},(_,i)=><path key={i} d={`M 40 205 Q 190 ${100+i*5} 280 ${103+i*3} T 430 ${-40+i*6}`}/>)}</svg>
+ <span><Wallet size={18}/>Saldo do mês</span><strong>{money(balance)}</strong>
+ <small>Previsto {money(forecast)}</small></div>
+ {(["income","expense"] as const).map(kind=>{
+ const inc=kind==="income";
+ return <div className="panel" key={kind}><div className="bar"><span>{inc?<ArrowDownLeft className="badge positive"/>:<ArrowUpRight className="badge negative"/>}{inc?"Receitas":"Despesas"}</span>
+ <button className="add" aria-label={inc?"Nova receita":"Nova despesa"} onClick={()=>create(kind)}><Plus size={18}/></button></div>
+ <strong>{money(inc?income:expense)}</strong>
+ <small>{inc?"A receber":"A pagar"} {money(list.reduce((sum,r)=>sum+(!r.done&&r.kind===kind?r.cents:0),0))}</small></div>})}
+ </section>
+ <div className="details">
+ <section className="panel">
+ <div className="bar"><h2>Movimentações</h2><select className="filter" aria-label="Filtrar movimentações" value={filter} onChange={e=>setFilter(e.target.value)}>
+ <option value="">Todas</option><option value="income">Receitas</option><option value="expense">Despesas</option><option value="pending">Pendentes</option></select></div>
+ {(list.length>0||query)&&<label className="search"><Search size={17}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar descrição ou categoria"/></label>}
+ {!visible.length&&<div className="empty"><ReceiptText size={38}/><b>{list.length?"Nenhum resultado":"Nenhuma movimentação"}</b>
+ {list.length?"Revise a busca e os filtros.":"Adicione uma receita ou despesa para começar."}</div>}
+ {visible.map(r=>{
+ const inc=r.kind==="income";
+ const status=r.done?(inc?"Recebido":"Pago"):r.date<today?"Em atraso":"Pendente";
+ return <div className="line" key={r.id}>
+ <button title={r.done?"Marcar como pendente":inc?"Marcar como recebido":"Marcar como pago"} onClick={()=>save(change(data,r,{...r,done:!r.done}))}>{r.done?<CircleCheck className="positive"/>:<Circle/>}</button>
+ <button className="bar flex-1 min-w-0 text-left" onClick={()=>setItem(r)}>
+ <div className="min-w-0"><b className="block break-words">{r.title}</b><small>{r.date.slice(8)}/{r.date.slice(5,7)} · {r.category} · <span className={status==="Em atraso"?"negative":""}>{status}</span></small></div>
+ <b className={inc?"positive":"negative"}>{inc?"+":"−"} {money(r.cents)}</b><Pencil size={15}/></button>
+ </div>})}
+ </section>
+ </div>
+ {item&&<Editor item={item} close={()=>setItem(null)} remove={future=>{
+   if(confirm("Excluir este lançamento?")&&save(change(data,item,null,future)))setItem(null);
+ }} submit={(entry,monthly)=>{
+   const next=item.id?change(data,item,entry):{...data,entries:[{...entry,id:crypto.randomUUID(),monthly,changes:{}},...data.entries]};
+   if(save(next)){setMonth(entry.date.slice(0,7));setQuery("");setFilter("");setItem(null)}
+ }}/>}
+ </>
 }

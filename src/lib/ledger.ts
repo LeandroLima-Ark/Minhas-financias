@@ -52,7 +52,7 @@ export function rows(data: Ledger, month: string): Row[] {
     if (changed === null) return [];
     const {title, category, cents, kind, monthly, id} = s;
     return [{title, category, cents, kind, date:inMonth(s.date, month),
-      done: month === first && s.done, ...changed, monthly, id}];
+      done: month === first && s.done, ...(changed ?? {}), monthly, id}];
   }).sort((a,b) => b.date.localeCompare(a.date));
 }
 
@@ -80,3 +80,4 @@ export function change(data: Ledger, row: Row, value: Entry | null, future = fal
   });
   return {...data, entries};
 }
+
