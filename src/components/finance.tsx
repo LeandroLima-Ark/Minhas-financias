@@ -26,6 +26,7 @@ import {
 } from "@/lib/ledger";
 import Link from "next/link";
 import {useWorkspace} from "./workspace";
+import {Statement} from "./statement";
 import {Movements} from "./movements";
 import { Budget } from "@/components/budget";
 import { Editor } from "@/components/editor";
@@ -179,7 +180,7 @@ export function Finance({view}:{view:keyof typeof titles}) {
 </div>
 </>}
 {view==="budget"&&<Budget data={data} list={list} save={save}/>}
-{view==="list"&&<section className="panel"><Movements items={list} edit={setItem} empty="Nenhum lançamento neste mês."/></section>}
+{view==="list"&&<Statement key={month} list={list} edit={setItem}/>}
 {view==="calendar"&&<section className="panel"><Movements items={pending} edit={setItem} empty="Tudo em dia neste mês."/></section>}
 {item && (
         <Editor
@@ -228,3 +229,4 @@ export function Finance({view}:{view:keyof typeof titles}) {
     </>
   );
 }
+
