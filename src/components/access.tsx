@@ -5,7 +5,13 @@ import { useAuth, useSupabase } from "@/lib/supabase";
 import { Brand } from "./header";
 import { GoogleIcon } from "./icons";
 
-export function Access({ children }: { children: ReactNode }) {
+export function Access({
+  children,
+  google,
+}: {
+  children: ReactNode;
+  google: boolean;
+}) {
   const { configured, user } = useAuth();
   if (!configured || user)
     return <Fragment key={user?.id ?? "local"}>{children}</Fragment>;
@@ -15,10 +21,10 @@ export function Access({ children }: { children: ReactNode }) {
         Carregando…
       </p>
     );
-  return <Login />;
+  return <Login google={google} />;
 }
 
-function Login() {
+function Login({ google }: { google: boolean }) {
   const client = useSupabase();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -64,14 +70,20 @@ function Login() {
       >
         <Brand />
         <h1 className="text-2xl font-bold">Entrar</h1>
-        <button
-          type="button"
-          className="action bg-white!"
-          disabled={busy}
-          onClick={() => enter()}
-        >
-          <GoogleIcon /> Continuar com o Google
-        </button>
+        <p>
+          Use o mesmo e-mail em todos os dispositivos para sincronizar suas
+          finanças.
+        </p>
+        {google && (
+          <button
+            type="button"
+            className="action bg-white!"
+            disabled={busy}
+            onClick={() => enter()}
+          >
+            <GoogleIcon /> Continuar com o Google
+          </button>
+        )}
         <label>
           E-mail
           <input

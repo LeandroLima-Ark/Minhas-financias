@@ -6,4 +6,6 @@ services:
     environment:
       SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
       SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+      SUPABASE_GOOGLE_ENABLED: ${SUPABASE_GOOGLE_ENABLED:-false}
     restart: unless-stopped
+

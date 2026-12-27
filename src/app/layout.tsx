@@ -27,7 +27,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className="h-full antialiased" style={palette as React.CSSProperties}>
       <body className="flex min-h-full flex-col">
         <SupabaseProvider url={url} publishableKey={key}>
-          <Access>
+          <Access google={process.env.SUPABASE_GOOGLE_ENABLED === "true"}>
             <Header />
             <main className="page mx-auto w-full max-w-[1120px]">{children}</main>
           </Access>
@@ -36,4 +36,5 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
+
 
