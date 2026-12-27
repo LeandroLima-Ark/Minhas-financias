@@ -7,13 +7,15 @@ import { localDay } from "@/lib/ledger";
 import { useLedger } from "@/lib/use-ledger";
 
 export function Backup() {
-  const { data, save, loading } = useLedger();
+  const { data, save, loading, cloud, error, saving, refresh } = useLedger();
   const [message, setMessage] = useState("");
   return (
     <section className="panel grid gap-4 mt-5">
       <h2>Backup dos dados</h2>
       <p>
-        Os lançamentos e limites ficam somente neste navegador, mesmo com login.
+        {cloud
+          ? "A restauração altera os dados da conta em todos os dispositivos."
+          : "Os lançamentos e limites ficam somente neste navegador."}
         Guarde uma cópia em local seguro antes de trocar de aparelho ou limpar
         os dados. O arquivo contém seus valores em texto aberto.
       </p>
@@ -42,7 +44,7 @@ export function Backup() {
         <input
           type="file"
           accept=".json"
-          disabled={loading}
+          disabled={loading || saving || (cloud && !data)}
           onChange={async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
@@ -54,7 +56,7 @@ export function Backup() {
                 confirm(
                   "Substituir todos os lançamentos e limites deste perfil pelo conteúdo do arquivo?",
                 ) &&
-                save(restored)
+                (await save(restored))
               )
                 setMessage("Backup restaurado.");
             } catch {
@@ -63,6 +65,11 @@ export function Backup() {
           }}
         />
       </label>
+      {error && (
+        <p role="alert">
+          {error} {cloud && <button onClick={refresh}>Tentar novamente</button>}
+        </p>
+      )}
       <p role="status">{message}</p>
     </section>
   );

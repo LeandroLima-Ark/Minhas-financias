@@ -27,9 +27,11 @@ export function Budget({
 }: {
   data: Ledger;
   list: Row[];
-  save: (next: Ledger) => boolean;
+  save: (next: Ledger) => Promise<boolean>;
 }) {
-  const [editing, setEditing] = useState(false);
+  const [commit, setCommit] = useState<typeof save | null>(null);
+  const editing = !!commit;
+  const setEditing = (open: boolean) => setCommit(open ? () => save : null);
   const [error, setError] = useState("");
   const groups = categories.expense
     .map((name, i) => ({
@@ -66,7 +68,7 @@ export function Budget({
       {editing ? (
         <form
           className="grid gap-2 mt-4"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const fields = new FormData(e.currentTarget);
             const limits: Ledger["limits"] = {};
@@ -77,7 +79,7 @@ export function Budget({
               if (!cents) return setError("Confira o limite de " + name + ".");
               limits[name] = cents;
             }
-            if (save({ ...data, limits })) {
+            if (await commit({ ...data, limits })) {
               setEditing(false);
               setError("");
             }
@@ -167,5 +169,3 @@ export function Budget({
     </section>
   );
 }
-
-

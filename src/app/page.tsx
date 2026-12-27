@@ -31,18 +31,26 @@ import { Budget } from "@/components/budget";
 import { Editor } from "@/components/editor";
 
 export default function Home() {
-  const { data, save, loading } = useLedger();
+  const { data, save, loading, error, saving, refresh, cloud } = useLedger();
   const today = localDay();
   const [month, setMonth] = useState(today.slice(0, 7));
-  const [item, setItem] = useState<Row | null>(null);
+  const [draft, setDraft] = useState<{ item: Row; commit: typeof save } | null>(
+    null,
+  );
+  const item = draft?.item;
+  const setItem = (row: Row | null) =>
+    setDraft(row ? { item: row, commit: save } : null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   if (!data)
     return (
       <p role="status">
-        {loading
-          ? "Carregando…"
-          : "Não foi possível ler o armazenamento local."}
+        {loading ? "Carregando…" : error}
+        {cloud && error && (
+          <button className="action" onClick={refresh}>
+            Tentar novamente
+          </button>
+        )}
       </p>
     );
   const list = rows(data, month);
@@ -70,7 +78,14 @@ export default function Home() {
   return (
     <>
       <div className="bar heading">
-        <h1>Visão geral</h1>
+        <div>
+          <h1>Visão geral</h1>
+          {cloud && (
+            <small role="status">
+              {saving ? "Salvando…" : error || "Dados na nuvem"}
+            </small>
+          )}
+        </div>
         <div className="period">
           <button
             aria-label="Mês anterior"
@@ -268,18 +283,18 @@ export default function Home() {
         <Editor
           item={item}
           close={() => setItem(null)}
-          remove={(future) => {
+          remove={async (future) => {
             if (
               confirm(
                 future
                   ? "Excluir esta ocorrência e todas as seguintes, inclusive as já confirmadas?"
                   : "Excluir este lançamento?",
               ) &&
-              save(change(data, item, null, future))
+              (await draft.commit(change(data, item, null, future)))
             )
               setItem(null);
           }}
-          submit={(entry, monthly) => {
+          submit={async (entry, monthly) => {
             const next = item.id
               ? change(data, item, entry)
               : {
@@ -294,7 +309,7 @@ export default function Home() {
                     ...data.entries,
                   ],
                 };
-            if (save(next)) {
+            if (await draft.commit(next)) {
               setMonth(entry.date.slice(0, 7));
               setQuery("");
               setFilter("");
@@ -306,4 +321,3 @@ export default function Home() {
     </>
   );
 }
-
