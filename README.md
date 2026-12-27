@@ -24,7 +24,7 @@ Com Node.js 24, execute `npm ci` e `npm run dev`. Abra [localhost:3000](http://l
 
 1. Em um projeto novo, execute uma vez o SQL de [finance_ledgers](supabase/migrations/20261227162805_finance_ledgers.sql) no SQL Editor ou aplique a migração pela CLI. A migração já foi aplicada no projeto Minhas financias.
 2. Copie `.env.example` para `.env` e configure `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a URL e a chave pública `sb_publishable_...`. As variáveis de execução `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` têm precedência. Não use chaves administrativas. Reinicie o servidor.
-3. Ative e-mail em Authentication. Em URL Configuration, defina a URL principal e autorize as raízes usadas pelos dispositivos, incluindo `http://localhost:3000/` para desenvolvimento e a origem HTTPS da publicação. Abra o link de acesso no dispositivo em que deseja entrar. Para Google, configure também o provedor e defina `SUPABASE_GOOGLE_ENABLED=true`.
+3. Ative e-mail em Authentication. Em URL Configuration, defina a URL principal e autorize as raízes usadas pelos dispositivos, incluindo `http://localhost:3000/` para desenvolvimento e a origem HTTPS da publicação. Abra o link de acesso no dispositivo em que deseja entrar. Para Google, siga os passos abaixo.
 
 Cada linha contém os lançamentos, exceções mensais e limites de um usuário. As políticas RLS comparam o proprietário com `auth.uid()`. Cada gravação exige a revisão lida e o banco incrementa essa revisão. Se outra sessão salvar primeiro, reabra a edição com os dados atualizados. O Realtime dispara novas leituras. O app também consulta ao recuperar foco ou conexão e a cada minuto com a página visível. A restauração de backup substitui o histórico da conta em todos os aparelhos.
 
@@ -32,12 +32,20 @@ Sem as variáveis do Supabase, o app funciona em modo local, com dados no navega
 
 Para testar as políticas, use uma instância local descartável com a migração aplicada, cadastro por e-mail sem confirmação e as variáveis `API_URL=http://127.0.0.1:54321` e `PUBLISHABLE_KEY` do Supabase local. Execute `node scripts/supabase-check.mjs`. O teste cria duas contas fictícias.
 
+## Login com Google
+
+1. No [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure a marca e o público do app. Crie um cliente OAuth do tipo Aplicativo da Web. Em teste, inclua as contas autorizadas.
+2. Em URIs de redirecionamento autorizados, use a URL de callback exibida no provedor Google do Supabase. Para Minhas financias, use `https://rxmrajxrxmycjohekajk.supabase.co/auth/v1/callback`.
+3. Em Supabase → Authentication → Sign In / Providers → Google, habilite o provedor, preencha Client ID e Client Secret e salve. Mantenha o segredo apenas no painel do Supabase.
+4. Recarregue a tela de entrada. O aplicativo consulta os provedores habilitados e exibe **Continuar com o Google** automaticamente. Use `SUPABASE_GOOGLE_ENABLED=false` para ocultar o botão. Após escolher uma conta, o usuário retorna à raiz da aplicação, que precisa estar na lista de URLs autorizadas do Supabase.
+
 ## Docker e publicação
 
 - Na cópia, execute `docker compose up -d --build`. A imagem é construída com os arquivos desse projeto. Se a porta 3000 estiver ocupada, ajuste `WEB_PORT` em `.env`. Pare com `docker compose down`.
 - Para gerar uma imagem própria, execute `docker build -t financas:local .`. Com `docker run`, passe as variáveis de execução `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` se usar login. O Compose já mapeia essas variáveis.
 - Para hospedar na Vercel, importe o repositório da cópia como projeto Next.js próprio. Se usar login, cadastre as duas variáveis públicas de `.env.example` na Vercel.
 - Publique em HTTPS. Abra o site no celular e use **Configurações** para instalar ou consultar as instruções. A PWA usa janela independente em navegadores compatíveis. Ela precisa de conexão para abrir.
+
 
 
 

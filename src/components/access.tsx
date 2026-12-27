@@ -1,16 +1,24 @@
 "use client";
 
-import { Fragment, useState, type FormEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useAuth, useSupabase } from "@/lib/supabase";
 import { Brand } from "./header";
 import { GoogleIcon } from "./icons";
+
+type ProviderSettings = { url: string; key: string } | undefined;
 
 export function Access({
   children,
   google,
 }: {
   children: ReactNode;
-  google: boolean;
+  google: ProviderSettings;
 }) {
   const { configured, user } = useAuth();
   if (!configured || user)
@@ -24,10 +32,33 @@ export function Access({
   return <Login google={google} />;
 }
 
-function Login({ google }: { google: boolean }) {
+function Login({ google }: { google: ProviderSettings }) {
   const client = useSupabase();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    if (!google) return;
+    const controller = new AbortController();
+    async function checkProvider({ url, key }: NonNullable<ProviderSettings>) {
+      try {
+        const response = await fetch(new URL("/auth/v1/settings", url), {
+          headers: { apikey: key },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (response.ok) {
+          const settings = await response.json();
+          setEnabled(settings.external?.google === true);
+        }
+      } catch {
+        // Uma falha na consulta não deve bloquear o login por e-mail.
+      }
+    }
+    void checkProvider(google);
+    return () => controller.abort();
+  }, [google]);
 
   async function enter(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
@@ -49,7 +80,7 @@ function Login({ google }: { google: boolean }) {
       } else {
         const { error } = await client.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo },
+          options: { redirectTo, queryParams: { prompt: "select_account" } },
         });
         if (error) throw error;
       }
@@ -74,7 +105,7 @@ function Login({ google }: { google: boolean }) {
           Use o mesmo e-mail em todos os dispositivos para sincronizar suas
           finanças.
         </p>
-        {google && (
+        {enabled && (
           <button
             type="button"
             className="action bg-white!"
