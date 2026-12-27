@@ -4,6 +4,7 @@ import {useState} from "react";
 import {ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Plus, ReceiptText, Wallet, Circle, CircleCheck, Pencil, Search} from "lucide-react";
 import {categories, change, inMonth,localDay,money,rows,shift,totals,type Row} from "@/lib/ledger";
 import {useLedger} from "@/lib/use-ledger";
+import {Budget} from "@/components/budget";
 import {Editor} from "@/components/editor";
 
 export default function Home(){
@@ -64,6 +65,7 @@ export default function Home(){
  <b className={inc?"positive":"negative"}>{inc?"+":"−"} {money(r.cents)}</b><Pencil size={15}/></button>
  </div>})}
  </section>
+ <Budget data={data} list={list} save={save}/>
  </div>
  {item&&<Editor item={item} close={()=>setItem(null)} remove={future=>{
    if(confirm(future?"Excluir esta ocorrência e todas as seguintes, inclusive as já confirmadas?":"Excluir este lançamento?")&&save(change(data,item,null,future)))setItem(null);
@@ -73,4 +75,5 @@ export default function Home(){
  }}/>}
  </>
 }
+
 
