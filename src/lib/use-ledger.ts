@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useAuth } from "./supabase";
+import {decode} from "./backup";
 import { empty, type Ledger } from "./ledger";
 
 function subscribe(refresh: () => void) {
@@ -19,7 +20,7 @@ export function useLedger() {
   }, () => undefined);
   let data: Ledger | undefined;
   try {
-    if (raw !== undefined) data = raw === null ? empty : JSON.parse(raw);
+    if (raw !== undefined) data = raw === null ? empty : decode(raw);
   } catch { /* Preserva os dados em caso de erro de leitura. */ }
 
   function save(next: Ledger) {
@@ -39,3 +40,4 @@ export function useLedger() {
   }
   return {data, save, loading:raw === undefined};
 }
+

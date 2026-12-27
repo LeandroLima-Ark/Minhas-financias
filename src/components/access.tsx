@@ -60,7 +60,7 @@ function Login() {
 export function Account() {
   const { client, user } = useAuth();
   const [error, setError] = useState("");
-  if (!client || !user) return <p>Acesso público</p>;
+  if (!client || !user) return <p>Perfil local · Dados salvos neste navegador</p>;
   return <section>
     <p className="break-all">{user.email}</p>
     <button className="min-h-11 underline" onClick={async () => {
@@ -70,3 +70,4 @@ export function Account() {
     <p role="alert">{error}</p>
   </section>;
 }
+

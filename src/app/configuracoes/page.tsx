@@ -1,4 +1,5 @@
 import { InstallApp } from "@/components/install-app";
+import {Backup} from "@/components/backup";
 import { Account } from "@/components/access";
 
 export const metadata = { title: "Configurações" };
@@ -10,6 +11,7 @@ export default function Settings() {
       <Account />
       <InstallApp />
       <p className="installed">Aplicativo instalado neste dispositivo.</p>
-    </div>
+    </div><Backup/>
   </>;
 }
+
