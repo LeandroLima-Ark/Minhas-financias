@@ -18,6 +18,7 @@ import {
 import {
   categories,
   change,
+  createSeries,
   inMonth,
   localDay,
   money,
@@ -260,7 +261,10 @@ export default function Home() {
                     <b className="block break-words">{r.title}</b>
                     <small>
                       {r.date.slice(8)}/{r.date.slice(5, 7)} · {r.category}{" "}
-                      {r.monthly && "· Mensal"} ·{" "}
+                      {r.installment
+                        ? `· Parcela ${r.installment.number}/${r.installment.count}`
+                        : r.monthly && "· Mensal"}{" "}
+                      ·{" "}
                       <span
                         className={status === "Em atraso" ? "negative" : ""}
                       >
@@ -294,23 +298,28 @@ export default function Home() {
             )
               setItem(null);
           }}
-          submit={async (entry, monthly) => {
+          submit={async (entry, monthly, plan) => {
             const next = item.id
               ? change(data, item, entry)
               : {
                   ...data,
                   entries: [
-                    {
-                      ...entry,
-                      id: crypto.getRandomValues(new Uint32Array(4)).join("-"),
+                    createSeries(
+                      crypto.getRandomValues(new Uint32Array(4)).join("-"),
+                      entry,
                       monthly,
-                      changes: {},
-                    },
+                      plan,
+                    ),
                     ...data.entries,
                   ],
                 };
             if (await draft.commit(next)) {
-              setMonth(entry.date.slice(0, 7));
+              setMonth(
+                shift(
+                  entry.date.slice(0, 7),
+                  plan ? Math.min(plan.paid, plan.count - 1) : 0,
+                ),
+              );
               setQuery("");
               setFilter("");
               setItem(null);

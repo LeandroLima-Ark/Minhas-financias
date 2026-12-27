@@ -28,9 +28,10 @@ export type Series = Entry & {
   installments?: Installments;
   changes: Record<string, Entry | null>;
 };
-export type Row = Entry & Pick<Series, "id" | "monthly"> & {
-  installment?: { number: number; count: number };
-};
+export type Row = Entry &
+  Pick<Series, "id" | "monthly"> & {
+    installment?: { number: number; count: number };
+  };
 export type Ledger = {
   version: 1;
   entries: Series[];
@@ -84,10 +85,16 @@ function monthIndex(month: string) {
 }
 
 export function validPlan(total: number, date: string, plan: Installments) {
-  return !!plan && Number.isInteger(plan.count) && plan.count >= 2 &&
-    plan.count <= total && Number.isInteger(plan.paid) && plan.paid >= 0 &&
+  return (
+    !!plan &&
+    Number.isInteger(plan.count) &&
+    plan.count >= 2 &&
+    plan.count <= total &&
+    Number.isInteger(plan.paid) &&
+    plan.paid >= 0 &&
     plan.paid <= plan.count &&
-    monthIndex(date) + plan.count - 1 <= monthIndex("9999-12");
+    monthIndex(date) + plan.count - 1 <= monthIndex("9999-12")
+  );
 }
 
 // Distribui os centavos restantes entre as primeiras parcelas.
@@ -95,13 +102,23 @@ export function installmentValue(total: number, count: number, index: number) {
   return Math.floor(total / count) + (index < total % count ? 1 : 0);
 }
 
-export function createSeries(id: string, entry: Entry, monthly: boolean, plan?: Installments): Series {
+export function createSeries(
+  id: string,
+  entry: Entry,
+  monthly: boolean,
+  plan?: Installments,
+): Series {
   if (!plan) return { ...entry, id, monthly, changes: {} };
   if (entry.kind !== "expense" || !validPlan(entry.cents, entry.date, plan))
     throw new Error("Parcelamento inválido.");
   return {
-    ...entry, id, monthly: true, done: plan.paid > 0, installments: plan,
-    until: shift(entry.date.slice(0, 7), plan.count - 1), changes: {},
+    ...entry,
+    id,
+    monthly: true,
+    done: plan.paid > 0,
+    installments: plan,
+    until: shift(entry.date.slice(0, 7), plan.count - 1),
+    changes: {},
   };
 }
 
@@ -121,7 +138,9 @@ export function rows(data: Ledger, month: string): Row[] {
       const plan = s.installments;
       const index = monthIndex(month) - monthIndex(first);
       if (plan && index >= plan.count) return [];
-      const installment = plan ? { number: index + 1, count: plan.count } : undefined;
+      const installment = plan
+        ? { number: index + 1, count: plan.count }
+        : undefined;
       if (changed) return [{ ...changed, monthly, id, installment }];
       return [
         {

@@ -1,4 +1,10 @@
-import { categories, localDay, validPlan, type Entry, type Ledger } from "./ledger";
+import {
+  categories,
+  localDay,
+  validPlan,
+  type Entry,
+  type Ledger,
+} from "./ledger";
 
 function validMonth(value: string) {
   return (
@@ -47,7 +53,9 @@ export function decode(raw: string): Ledger {
       ids.has(s.id) ||
       typeof s.monthly !== "boolean" ||
       (s.installments !== undefined &&
-        (!s.monthly || s.kind !== "expense" || !s.until ||
+        (!s.monthly ||
+          s.kind !== "expense" ||
+          !s.until ||
           !validPlan(s.cents, s.date, s.installments))) ||
       (s.until !== undefined &&
         (!validMonth(s.until) || s.until < s.date.slice(0, 7))) ||
