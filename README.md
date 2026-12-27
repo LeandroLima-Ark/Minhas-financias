@@ -2,16 +2,24 @@
 
 Projeto independente em Next.js e TypeScript, com PWA e Docker. Controle mensal de receitas, despesas, pendências e limites em reais.
 
+## Navegação
+
+- **Início** mostra o saldo, a previsão e os vencimentos em aberto.
+- **Extrato** agrupa os lançamentos por dia e combina busca, tipo, situação e categoria.
+- **Agenda** organiza pendências por vencimento e separa lançamentos fixos e parcelas.
+- **Orçamento** mostra a distribuição de despesas e permite ajustar limites mensais.
+- **Ajustes** reúne conta, instalação, importação e backup.
+
 ## Uso
 
 - Em **Novo lançamento**, escolha Receita e Salário ou cadastre uma despesa. Marque **Mensal** para criar lançamentos futuros pendentes. Um vencimento no dia 31 usa o último dia disponível nos meses curtos.
 - Para dividir uma compra, escolha **Despesa → Parcelada**, informe o total e a quantidade de parcelas. **Já pagas** é opcional e começa em zero. A sugestão de primeiro vencimento coloca a próxima parcela em aberto no mês selecionado. Confira a data antes de salvar. Cada parcela fica no mês de vencimento, com confirmação individual. Os centavos restantes vão para as primeiras parcelas. A série termina na última parcela e qualquer pendência continua no mês original.
-- O círculo na linha confirma ou desfaz um pagamento ou recebimento. Clique na descrição para editar. A edição de uma recorrência afeta apenas aquele mês. Para reajustar uma série, encerre-a a partir do mês desejado e crie outra.
-- As setas mudam o mês. Clique no nome do mês para voltar ao atual. O saldo representa o resultado daquele mês, sem acumular saldos anteriores. A previsão e os limites incluem pendências. Os alertas aparecem no painel do mês selecionado.
+- Use **Paguei** ou **Recebi** para confirmar. Use **Desfazer** para reabrir. Clique na descrição para editar. A edição de uma recorrência afeta apenas aquele mês. Para reajustar uma série, encerre-a a partir do mês desejado e crie outra.
+- As setas mudam o mês. Clique no nome do mês para escolher outro período ou voltar ao atual. O saldo representa o resultado daquele mês, sem acumular saldos anteriores. A previsão e os limites incluem pendências. Os alertas aparecem no painel do mês selecionado.
 - Use **Definir limites mensais** para configurar um orçamento por categoria válido para todos os meses.
-- Em **Configurações**, baixe e restaure backups JSON. A restauração substitui os dados do perfil atual.
+- Em **Ajustes**, baixe e restaure backups JSON. A restauração substitui os dados do perfil atual.
 
-Com o Supabase configurado, entre com a mesma conta em cada dispositivo. Os dados ficam na nuvem e as gravações exigem conexão. Para trazer o histórico antigo, abra **Configurações → Importar histórico deste navegador** na mesma origem e perfil do navegador em que usava o app. O app pede confirmação e combina o perfil local sem login e o histórico local da conta atual. Ele preserva os IDs e limites já existentes na nuvem e mantém a cópia local. Reimportar pode trazer de volta itens excluídos. Em dispositivos compartilhados, confira a origem dos dados antes de confirmar.
+Com o Supabase configurado, entre com a mesma conta em cada dispositivo. Os dados ficam na nuvem e as gravações exigem conexão. Para trazer o histórico antigo, abra **Ajustes → Importar histórico deste navegador** na mesma origem e perfil do navegador em que usava o app. O app pede confirmação e combina o perfil local sem login e o histórico local da conta atual. Ele preserva os IDs e limites já existentes na nuvem e mantém a cópia local. Reimportar pode trazer de volta itens excluídos. Em dispositivos compartilhados, confira a origem dos dados antes de confirmar.
 
 ## Desenvolvimento
 
@@ -45,4 +53,4 @@ Para testar as políticas, use uma instância local descartável com a migraçã
 - Na cópia, execute `docker compose up -d --build`. A imagem é construída com os arquivos desse projeto. Se a porta 3000 estiver ocupada, ajuste `WEB_PORT` em `.env`. Pare com `docker compose down`.
 - Para gerar uma imagem própria, execute `docker build -t financas:local .`. Com `docker run`, passe as variáveis de execução `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` se usar login. O Compose já mapeia essas variáveis.
 - Para hospedar na Vercel, importe o repositório da cópia como projeto Next.js próprio. Se usar login, cadastre as duas variáveis públicas de `.env.example` na Vercel.
-- Publique em HTTPS. Abra o site no celular e use **Configurações** para instalar ou consultar as instruções. A PWA usa janela independente em navegadores compatíveis. Ela precisa de conexão para abrir.
+- Publique em HTTPS. Abra o site no celular e use **Ajustes** para instalar ou consultar as instruções. A PWA usa janela independente em navegadores compatíveis. Ela precisa de conexão para abrir.

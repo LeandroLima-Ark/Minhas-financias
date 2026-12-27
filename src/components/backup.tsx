@@ -92,35 +92,41 @@ export function Backup() {
           Importar histórico deste navegador
         </button>
       )}
-      <details><summary className="py-2">Restaurar backup</summary><p className="negative my-3">O arquivo escolhido substituirá os dados atuais após sua confirmação.</p><label>
-        <span className="flex gap-2">
-          <Upload size={18} />
-          Restaurar arquivo JSON
-        </span>
-        <input
-          type="file"
-          accept=".json"
-          disabled={loading || saving || (cloud && !data)}
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            e.target.value = "";
-            setMessage("");
-            try {
-              const restored = decode(await file.text());
-              if (
-                confirm(
-                  "Substituir todos os lançamentos e limites deste perfil pelo conteúdo do arquivo?",
-                ) &&
-                (await save(restored))
-              )
-                setMessage("Backup restaurado.");
-            } catch {
-              setMessage("Arquivo inválido. Seus dados foram mantidos.");
-            }
-          }}
-        />
-      </label></details>
+      <details>
+        <summary className="py-2">Restaurar backup</summary>
+        <p className="negative my-3">
+          O arquivo escolhido substituirá os dados atuais após sua confirmação.
+        </p>
+        <label>
+          <span className="flex gap-2">
+            <Upload size={18} />
+            Restaurar arquivo JSON
+          </span>
+          <input
+            type="file"
+            accept=".json"
+            disabled={loading || saving || (cloud && !data)}
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              e.target.value = "";
+              setMessage("");
+              try {
+                const restored = decode(await file.text());
+                if (
+                  confirm(
+                    "Substituir todos os lançamentos e limites deste perfil pelo conteúdo do arquivo?",
+                  ) &&
+                  (await save(restored))
+                )
+                  setMessage("Backup restaurado.");
+              } catch {
+                setMessage("Arquivo inválido. Seus dados foram mantidos.");
+              }
+            }}
+          />
+        </label>
+      </details>
       {error && (
         <p role="alert">
           {error} {cloud && <button onClick={refresh}>Tentar novamente</button>}

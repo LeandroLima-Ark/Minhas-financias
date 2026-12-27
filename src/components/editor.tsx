@@ -22,8 +22,8 @@ export function Editor({
   remove,
 }: {
   item: Row;
-  initialMode:string;
-  saving:boolean;
+  initialMode: string;
+  saving: boolean;
   close: () => void;
   submit: (entry: Entry, monthly: boolean, plan?: Installments) => void;
   remove: (future: boolean) => void;
@@ -90,7 +90,13 @@ export function Editor({
       >
         <div className="bar">
           <h2 id="editor-title">
-            {item.id ? "Editar lançamento" : split ? "Nova compra parcelada" : income ? "Nova receita" : "Nova despesa"}
+            {item.id
+              ? "Editar lançamento"
+              : split
+                ? "Nova compra parcelada"
+                : income
+                  ? "Nova receita"
+                  : "Nova despesa"}
           </h2>
           <button type="button" aria-label="Fechar" onClick={close}>
             <X />
@@ -278,29 +284,42 @@ export function Editor({
             {error}
           </p>
         )}
-        <button className="action" disabled={saving}>{saving?"Salvando…":item.id?"Salvar alterações":split?"Salvar compra":income?"Salvar receita":"Salvar despesa"}</button>
-        {item.id && <details className="text-center"><summary className="negative py-2">Excluir lançamento</summary>
-        <div className="grid gap-4 py-3">
-          <button
-            type="button"
-            className="negative flex items-center justify-center gap-2"
-            onClick={() => remove(false)}
-          >
-            <Trash2 size={16} />
-            {item.monthly ? "Excluir só este mês" : "Excluir lançamento"}
-          </button>
-        {item.monthly && (
-          <button
-            type="button"
-            className="negative"
-            onClick={() => remove(true)}
-          >
-            Excluir este mês e os seguintes
-          </button>
+        <button className="action" disabled={saving}>
+          {saving
+            ? "Salvando…"
+            : item.id
+              ? "Salvar alterações"
+              : split
+                ? "Salvar compra"
+                : income
+                  ? "Salvar receita"
+                  : "Salvar despesa"}
+        </button>
+        {item.id && (
+          <details className="text-center">
+            <summary className="negative py-2">Excluir lançamento</summary>
+            <div className="grid gap-4 py-3">
+              <button
+                type="button"
+                className="negative flex items-center justify-center gap-2"
+                onClick={() => remove(false)}
+              >
+                <Trash2 size={16} />
+                {item.monthly ? "Excluir só este mês" : "Excluir lançamento"}
+              </button>
+              {item.monthly && (
+                <button
+                  type="button"
+                  className="negative"
+                  onClick={() => remove(true)}
+                >
+                  Excluir este mês e os seguintes
+                </button>
+              )}
+            </div>
+          </details>
         )}
-        </div></details>}
       </form>
     </dialog>
   );
 }
-

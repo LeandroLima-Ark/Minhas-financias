@@ -56,8 +56,14 @@ export function Budget({
   return (
     <section className="panel budget">
       <div className="bar">
-        <h2>{editing?"Limites mensais":"Gastos por categoria"}</h2>
-        {!editing&&<button className="action" onClick={()=>setEditing(true)}>{Object.keys(data.limits).length?"Editar limites":"Definir limites"}</button>}
+        <h2>{editing ? "Limites mensais" : "Gastos por categoria"}</h2>
+        {!editing && (
+          <button className="action" onClick={() => setEditing(true)}>
+            {Object.keys(data.limits).length
+              ? "Editar limites"
+              : "Definir limites"}
+          </button>
+        )}
       </div>
       {editing ? (
         <form
@@ -107,51 +113,60 @@ export function Budget({
         </form>
       ) : (
         <>
-          <div className="budget-content"><div className="budget-overview">
-          <div
-            className="budget-ring"
-            style={{
-              background: total
-                ? "conic-gradient(" + stops.join(",") + ")"
-                : "#23324a",
-            }}
-          >
+          <div className="budget-content">
+            <div className="budget-overview">
+              <div
+                className="budget-ring"
+                style={{
+                  background: total
+                    ? "conic-gradient(" + stops.join(",") + ")"
+                    : "#23324a",
+                }}
+              >
+                <div>
+                  <small>Total previsto</small>
+                  <b>{money(total)}</b>
+                </div>
+              </div>
+              <small>Inclui despesas pagas e pendentes.</small>
+            </div>
             <div>
-              <small>Total previsto</small>
-              <b>{money(total)}</b>
+              {!groups.length && (
+                <div className="empty">
+                  <b>Planeje os gastos do mês</b>Defina um limite para cada
+                  categoria ou adicione uma despesa.
+                </div>
+              )}
+              {groups.map(({ name, limit, amount, color }) => (
+                <div key={name} className="budget-row">
+                  <div className="bar">
+                    <span>
+                      <i style={{ background: color }} />
+                      {name}
+                    </span>
+                    <b>{money(amount)}</b>
+                  </div>
+                  {limit > 0 && (
+                    <>
+                      <progress
+                        aria-label={"Uso do limite de " + name}
+                        className="block w-full h-2 my-2"
+                        style={{ color: amount > limit ? "#ff91a1" : color }}
+                        value={Math.min(amount, limit)}
+                        max={limit}
+                      />
+                      <small className={amount > limit ? "negative" : ""}>
+                        {amount > limit
+                          ? money(amount - limit) + " acima do limite"
+                          : money(limit - amount) + " disponíveis"}{" "}
+                        · Limite {money(limit)}
+                      </small>
+                    </>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
-          <small>Inclui despesas pagas e pendentes.</small>
-          </div><div>
-          {!groups.length&&<div className="empty"><b>Planeje os gastos do mês</b>Defina um limite para cada categoria ou adicione uma despesa.</div>}
-          {groups.map(({ name, limit, amount, color }) => (
-            <div key={name} className="budget-row">
-              <div className="bar">
-                <span>
-                  <i style={{ background: color }} />
-                  {name}
-                </span>
-                <b>{money(amount)}</b>
-              </div>
-              {limit > 0 && (
-                <>
-                  <progress
-                    aria-label={"Uso do limite de "+name} className="block w-full h-2 my-2"
-                    style={{ color: amount > limit ? "#ff91a1" : color }}
-                    value={Math.min(amount, limit)}
-                    max={limit}
-                  />
-                  <small className={amount > limit ? "negative" : ""}>
-                    {amount > limit
-                      ? money(amount - limit) + " acima do limite"
-                      : money(limit - amount) + " disponíveis"}{" "}
-                    · Limite {money(limit)}
-                  </small>
-                </>
-              )}
-            </div>
-          ))}
-          </div></div>
         </>
       )}
     </section>
