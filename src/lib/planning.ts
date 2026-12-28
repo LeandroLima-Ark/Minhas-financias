@@ -15,5 +15,9 @@ export function monthlyPlan(items: Row[]) {
       if (item.done) paid += item.cents;
     }
   }
-  return { fixed, variable, installments, paid, expenses:fixed+variable, salary, other, received, income: salary + other };
+  const expenses = fixed + variable;
+  const income = salary + other;
+  const available = income - expenses;
+  const covered = received - expenses;
+  return {fixed,variable,installments,paid,expenses,salary,other,received,income,available,covered};
 }
