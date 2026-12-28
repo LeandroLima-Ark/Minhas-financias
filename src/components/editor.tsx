@@ -81,6 +81,7 @@ export function Editor({
               category: get("category"),
               date: get("date"),
               done: fields.has("done"),
+              fixed: income ? undefined : get("costType") === "fixed",
               cents,
             },
             mode === "monthly",
@@ -185,6 +186,15 @@ export function Editor({
             ))}
           </select>
         </label>
+        {!income && (
+          <label>Tipo de despesa no orçamento
+            <select name="costType" key={mode}
+              defaultValue={(item.fixed ?? (item.monthly || mode !== "single")) ? "fixed" : "variable"}>
+              <option value="fixed">Fixa</option>
+              <option value="variable">Variável</option>
+            </select>
+          </label>
+        )}
         {split && (
           <div className="grid grid-cols-2 gap-3">
             <label>

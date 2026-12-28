@@ -25,6 +25,7 @@ function validEntry(e: Entry) {
     categories[e.kind].includes(e.category) &&
     amount(e.cents) &&
     typeof e.done === "boolean" &&
+    (e.fixed === undefined || typeof e.fixed === "boolean") &&
     typeof e.date === "string" &&
     validMonth(e.date.slice(0, 7)) &&
     localDay(new Date(e.date + "T12:00")) === e.date

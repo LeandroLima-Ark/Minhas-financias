@@ -19,6 +19,7 @@ export type Entry = {
   cents: number;
   date: string;
   done: boolean;
+  fixed?: boolean;
 };
 export type Installments = { count: number; paid: number };
 export type Series = Entry & {
@@ -146,6 +147,7 @@ export function rows(data: Ledger, month: string): Row[] {
       return [
         {
           title,
+          fixed: s.fixed,
           category,
           cents: plan ? installmentValue(cents, plan.count, index) : cents,
           kind,

@@ -2,12 +2,18 @@ import type {Row} from "./ledger";
 
 export function monthlyPlan(items: Row[]) {
   let salary = 0, other = 0, received = 0;
+  let fixed=0, variable=0, installments=0, paid=0;
   for (const item of items) {
     if (item.kind === "income") {
       if (item.category === "Salário") salary += item.cents;
       else other += item.cents;
       if (item.done) received += item.cents;
+    } else {
+      if (item.fixed ?? item.monthly) fixed += item.cents;
+      else variable += item.cents;
+      if (item.installment) installments += item.cents;
+      if (item.done) paid += item.cents;
     }
   }
-  return { salary, other, received, income: salary + other };
+  return { fixed, variable, installments, paid, expenses:fixed+variable, salary, other, received, income: salary + other };
 }
