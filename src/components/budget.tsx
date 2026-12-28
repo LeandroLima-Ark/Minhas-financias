@@ -1,3 +1,4 @@
+import {PlanSummary} from "./plan-summary";
 import { useState } from "react";
 
 import {
@@ -23,11 +24,13 @@ const colors = [
 
 export function Budget({
   month,
+  addIncome,
   data,
   list,
   save,
 }: {
   month:string;
+  addIncome:()=>void;
   data: Ledger;
   list: Row[];
   save: (next: Ledger) => Promise<boolean>;
@@ -59,6 +62,8 @@ export function Budget({
     return color + " " + start + "deg " + angle + "deg";
   });
   return (
+    <div className="planning">
+    <PlanSummary list={list} addIncome={addIncome}/>
     <section className="panel budget">
       <div className="bar">
         <h2>{editing ? "Limites mensais" : "Gastos por categoria"}</h2>
@@ -181,6 +186,6 @@ export function Budget({
           </div>
         </>
       )}
-    </section>
+    </section></div>
   );
 }

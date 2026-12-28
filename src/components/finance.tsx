@@ -262,7 +262,7 @@ export function Finance({ view }: { view: keyof typeof titles }) {
           </section>
         </>
       )}
-      {view === "budget" && <Budget key={month} month={month} data={data} list={list} save={save} />}
+      {view === "budget" && <Budget addIncome={()=>create("income")} key={month} month={month} data={data} list={list} save={save} />}
       {view === "list" && <Statement key={month} list={list} edit={setItem} />}
       {view === "calendar" && (
         <Agenda list={list} create={(mode) => create("expense", mode)} />
