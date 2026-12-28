@@ -4,6 +4,7 @@ import {
   categories,
   money,
   parseMoney,
+  shift,
   type Ledger,
   type Row,
 } from "@/lib/ledger";
@@ -21,10 +22,12 @@ const colors = [
 ];
 
 export function Budget({
+  month,
   data,
   list,
   save,
 }: {
+  month:string;
   data: Ledger;
   list: Row[];
   save: (next: Ledger) => Promise<boolean>;
@@ -33,11 +36,13 @@ export function Budget({
   const editing = !!commit;
   const setEditing = (open: boolean) => setCommit(open ? () => save : null);
   const [error, setError] = useState("");
+  const current = data.monthlyLimits?.[month] ?? data.limits;
+  const previous = data.monthlyLimits?.[shift(month,-1)] ?? data.limits;
   const groups = categories.expense
     .map((name, i) => ({
       name,
       color: colors[i],
-      limit: data.limits[name] || 0,
+      limit: current[name] || 0,
       amount: list.reduce(
         (sum, r) =>
           sum + (r.kind === "expense" && r.category === name ? r.cents : 0),
@@ -59,7 +64,7 @@ export function Budget({
         <h2>{editing ? "Limites mensais" : "Gastos por categoria"}</h2>
         {!editing && (
           <button className="action" onClick={() => setEditing(true)}>
-            {Object.keys(data.limits).length
+            {Object.keys(current).length
               ? "Editar limites"
               : "Definir limites"}
           </button>
@@ -79,15 +84,22 @@ export function Budget({
               if (!cents) return setError("Confira o limite de " + name + ".");
               limits[name] = cents;
             }
-            if (await commit({ ...data, limits })) {
+            if (await commit({ ...data, monthlyLimits:{...data.monthlyLimits,[month]:limits} })) {
               setEditing(false);
               setError("");
             }
           }}
         >
           <small>
-            Limites em reais para todos os meses. Deixe em branco para remover.
+            Alterações valem só para {new Date(month+'-01T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}. Deixe em branco para remover.
           </small>
+          {month>"1900-01" && Object.keys(previous).length>0&&<button type="button" className="positive py-2" onClick={e=>{
+            const form=e.currentTarget.form!;
+            for(const name of categories.expense){
+              const input=form.elements.namedItem(name) as HTMLInputElement;
+              input.value=previous[name]?(previous[name]/100).toFixed(2).replace(".",","):"";
+            }
+          }}>Copiar limites do mês anterior</button>}
           {categories.expense.map((name) => (
             <label className="grid grid-cols-2 items-center" key={name}>
               {name}
@@ -96,8 +108,8 @@ export function Budget({
                 inputMode="decimal"
                 placeholder="Sem limite"
                 defaultValue={
-                  data.limits[name]
-                    ? (data.limits[name] / 100).toFixed(2).replace(".", ",")
+                  current[name]
+                    ? (current[name] / 100).toFixed(2).replace(".", ",")
                     : ""
                 }
               />

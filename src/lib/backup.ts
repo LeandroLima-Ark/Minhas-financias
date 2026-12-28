@@ -33,16 +33,18 @@ function validEntry(e: Entry) {
 function record(value: unknown) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
+function validLimits(limits:Ledger["limits"]){
+  return record(limits) && Object.entries(limits).every(([key,n])=>categories.expense.includes(key)&&amount(n));
+}
 export function decode(raw: string): Ledger {
   const data: Ledger = JSON.parse(raw);
   const ids = new Set<string>();
   if (
     data.version !== 1 ||
-    !record(data.limits) ||
+    !validLimits(data.limits) ||
     !Array.isArray(data.entries) ||
-    Object.entries(data.limits).some(
-      ([key, n]) => !categories.expense.includes(key) || !amount(n),
-    )
+    (data.monthlyLimits!==undefined && (!record(data.monthlyLimits) ||
+      Object.entries(data.monthlyLimits).some(([month,limits])=>!validMonth(month)||!validLimits(limits))))
   )
     throw Error();
   for (const s of data.entries) {

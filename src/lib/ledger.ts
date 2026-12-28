@@ -36,6 +36,7 @@ export type Ledger = {
   version: 1;
   entries: Series[];
   limits: Record<string, number>;
+  monthlyLimits?: Record<string, Record<string, number>>;
 };
 export const empty: Ledger = { version: 1, entries: [], limits: {} };
 export const money = (cents: number) =>
