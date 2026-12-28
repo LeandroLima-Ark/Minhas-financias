@@ -1,5 +1,12 @@
 import type {Row} from "./ledger";
 
+export function limitStatus(amount:number,limit:number){
+ if(!limit || amount*5<limit*4)return null;
+ if(amount>limit)return "exceeded";
+ if(amount===limit)return "reached";
+ return "warning";
+}
+
 export function monthlyPlan(items: Row[], goal=0) {
   let salary = 0, other = 0, received = 0;
   let fixed=0, variable=0, installments=0, paid=0;

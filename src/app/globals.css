@@ -673,6 +673,11 @@ progress {
 .plan-cards .bar {gap:6px;flex-wrap:wrap}
 .plan-cards h2 {font-size:16px}
 .plan-cards h2 svg {color:var(--accent)}
+.limit-alerts{display:grid;gap:8px;margin-top:18px;background:#302737;padding:16px;border-radius:14px;color:#ffda96;border:1px solid #5a473d}
+.limit-alerts .bar{font-size:13px}
+.planning .bar{overflow-wrap:anywhere}
+.planning progress{display:block}
+.savings h2 svg{color:var(--accent)}
 .limits-form {
   max-width: 560px;
   margin-inline: auto;

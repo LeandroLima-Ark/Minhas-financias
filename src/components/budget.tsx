@@ -1,5 +1,5 @@
 import {Savings} from "./savings";
-import {monthlyPlan} from "@/lib/planning";
+import {limitStatus,monthlyPlan} from "@/lib/planning";
 import {PlanSummary} from "./plan-summary";
 import { useState } from "react";
 
@@ -57,6 +57,7 @@ export function Budget({
     }))
     .filter((g) => g.amount || g.limit)
     .sort((a, b) => b.amount - a.amount);
+  const alerts=groups.filter(g=>limitStatus(g.amount,g.limit));
   const total = groups.reduce((sum, g) => sum + g.amount, 0);
   let angle = 0;
   const stops = groups.map(({ amount, color }) => {
@@ -134,6 +135,18 @@ export function Budget({
         </form>
       ) : (
         <>
+          {alerts.length>0&&<aside className="limit-alerts" role="status">
+          <b>Atenção aos limites</b>
+          {alerts.map(({name,amount,limit})=>{
+            const status=limitStatus(amount,limit);
+            return <div className="bar" key={name}>
+              <span>{name} · {Math.floor(100*amount/limit)}% usado</span>
+              <b className={status==="exceeded"?"negative":""}>
+              {status==="exceeded"?money(amount-limit)+" acima do limite":status==="reached"?"Limite atingido":"Restam "+money(limit-amount)}
+              </b>
+            </div>
+          })}
+          </aside>}
           <div className="budget-content">
             <div className="budget-overview">
               <div
@@ -172,7 +185,7 @@ export function Budget({
                       <progress
                         aria-label={"Uso do limite de " + name}
                         className="block w-full h-2 my-2"
-                        style={{ color: amount > limit ? "#ff91a1" : color }}
+                        style={{ color: amount > limit ? "#ff91a1" : limitStatus(amount,limit) ? "#f5c66c" : color }}
                         value={Math.min(amount, limit)}
                         max={limit}
                       />
