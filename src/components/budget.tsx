@@ -1,3 +1,5 @@
+import {Savings} from "./savings";
+import {monthlyPlan} from "@/lib/planning";
 import {PlanSummary} from "./plan-summary";
 import { useState } from "react";
 
@@ -39,6 +41,7 @@ export function Budget({
   const editing = !!commit;
   const setEditing = (open: boolean) => setCommit(open ? () => save : null);
   const [error, setError] = useState("");
+  const plan=monthlyPlan(list,data.goals?.[month]);
   const current = data.monthlyLimits?.[month] ?? data.limits;
   const previous = data.monthlyLimits?.[shift(month,-1)] ?? data.limits;
   const groups = categories.expense
@@ -63,7 +66,8 @@ export function Budget({
   });
   return (
     <div className="planning">
-    <PlanSummary list={list} addIncome={addIncome}/>
+    <PlanSummary plan={plan} addIncome={addIncome}/>
+    <Savings data={data} month={month} save={save} surplus={plan.surplus}/>
     <section className="panel budget">
       <div className="bar">
         <h2>{editing ? "Limites mensais" : "Gastos por categoria"}</h2>

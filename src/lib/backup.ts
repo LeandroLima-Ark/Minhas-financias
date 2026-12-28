@@ -43,6 +43,7 @@ export function decode(raw: string): Ledger {
   if (
     data.version !== 1 ||
     !validLimits(data.limits) ||
+    (data.goals!==undefined && (!record(data.goals)||Object.entries(data.goals).some(([month,n])=>!validMonth(month)||!amount(n)))) ||
     !Array.isArray(data.entries) ||
     (data.monthlyLimits!==undefined && (!record(data.monthlyLimits) ||
       Object.entries(data.monthlyLimits).some(([month,limits])=>!validMonth(month)||!validLimits(limits))))

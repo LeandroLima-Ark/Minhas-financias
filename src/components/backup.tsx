@@ -49,8 +49,9 @@ export function Backup() {
               const entries = [...data.entries];
               const ids = new Set(entries.map((e) => e.id));
               const limits = { ...data.limits };
+              const goals={...data.goals};
               const monthlyLimits = {...data.monthlyLimits};
-              let months = 0;
+              let months = 0, targets=0;
               for (const key of sources) {
                 const raw = localStorage.getItem(key);
                 if (raw === null) continue;
@@ -61,6 +62,9 @@ export function Backup() {
                     ids.add(entry.id);
                   }
                 }
+                for(const [month,goal] of Object.entries(local.goals??{})){
+                  if(!goals[month]){goals[month]=goal;targets++}
+                }
                 for(const [month,plan] of Object.entries(local.monthlyLimits??{})){
                   if(!monthlyLimits[month]){monthlyLimits[month]=plan;months++}
                 }
@@ -70,7 +74,7 @@ export function Backup() {
               const added = entries.length - data.entries.length;
               const budgets =
                 Object.keys(limits).length - Object.keys(data.limits).length;
-              if (!added && !budgets && !months)
+              if (!added && !budgets && !months && !targets)
                 return setMessage(
                   "Nenhum dado novo encontrado neste navegador.",
                 );
@@ -80,11 +84,11 @@ export function Backup() {
                     added +
                     " lançamento(s) e " +
                     budgets +
-                    " limite(s) gerais e "+months+" orçamento(s) mensais para " +
+                    " limite(s) gerais e "+months+" orçamento(s) e "+targets+" meta(s) para " +
                     user.email +
                     "? Inclui o perfil sem login. Confirme apenas se os dados deste navegador forem seus. Os dados atuais da conta serão preservados.",
                 ) &&
-                (await save({ ...data, entries, limits, monthlyLimits }))
+                (await save({ ...data, entries, limits, monthlyLimits, goals }))
               )
                 setMessage("Dados importados. A cópia local foi mantida.");
             } catch {
@@ -120,7 +124,7 @@ export function Backup() {
                 const restored = decode(await file.text());
                 if (
                   confirm(
-                    "Substituir todos os lançamentos e limites deste perfil pelo conteúdo do arquivo?",
+                    "Substituir todos os lançamentos, limites e metas deste perfil pelo conteúdo do arquivo?",
                   ) &&
                   (await save(restored))
                 )

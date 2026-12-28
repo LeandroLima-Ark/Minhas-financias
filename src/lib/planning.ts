@@ -1,6 +1,6 @@
 import type {Row} from "./ledger";
 
-export function monthlyPlan(items: Row[]) {
+export function monthlyPlan(items: Row[], goal=0) {
   let salary = 0, other = 0, received = 0;
   let fixed=0, variable=0, installments=0, paid=0;
   for (const item of items) {
@@ -17,7 +17,8 @@ export function monthlyPlan(items: Row[]) {
   }
   const expenses = fixed + variable;
   const income = salary + other;
-  const available = income - expenses;
-  const covered = received - expenses;
-  return {fixed,variable,installments,paid,expenses,salary,other,received,income,available,covered};
+  const surplus=income-expenses;
+  const available = surplus-goal;
+  const covered = received - expenses-goal;
+  return {goal,surplus,fixed,variable,installments,paid,expenses,salary,other,received,income,available,covered};
 }

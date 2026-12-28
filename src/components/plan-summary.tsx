@@ -1,14 +1,14 @@
 import {Wallet, ReceiptText, Coins} from "lucide-react";
-import {money, type Row} from "@/lib/ledger";
+import {money} from "@/lib/ledger";
 import {monthlyPlan} from "@/lib/planning";
 
-export function PlanSummary({list,addIncome}:{list:Row[];addIncome:()=>void}){
- const plan=monthlyPlan(list);
+export function PlanSummary({plan,addIncome}:{plan:ReturnType<typeof monthlyPlan>;addIncome:()=>void}){
+
  return <div className="plan-cards">
  <section className="panel hero">
- <h2><Coins size={18}/>{plan.available<0?"Déficit previsto":"Dinheiro livre previsto"}</h2>
+ <h2><Coins size={18}/>{plan.available<0?plan.surplus<0?"Déficit previsto":"Falta para reservar a meta":"Dinheiro livre previsto"}</h2>
  <strong className={plan.available<0?"negative":""}>{money(plan.available)}</strong>
- <small>Renda prevista menos despesas pagas e pendentes.</small>
+ <small>Renda prevista menos despesas pagas e pendentes{plan.goal>0?` e a meta de ${money(plan.goal)}`:""}.</small>
  <div className="bar"><small>Só com a renda recebida</small><b>{money(plan.covered)}</b></div>
  </section>
  <section className="panel">
