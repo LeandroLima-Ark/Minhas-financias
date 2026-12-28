@@ -1,3 +1,4 @@
+import { monthlyPlan, limitStatus } from "../src/lib/planning.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -111,4 +112,48 @@ test("parcelamento pode estar em aberto ou quitado e rejeita contagens inválida
     [10001, 0],
   ])
     assert.throws(() => createSeries("p", purchase, false, { count, paid }));
+});
+
+test("renda prevista e confirmada descontam as despesas e a meta uma vez", () => {
+  const plan = monthlyPlan(
+    [
+      salary,
+      { ...salary, category: "Freelance", done: false, cents: 50000 },
+      { ...purchase, monthly: true, done: false },
+      { ...purchase, monthly: true, fixed: false, cents: 20000, done: true },
+      { ...purchase, monthly: false, fixed: true, cents: 5000, done: true },
+    ],
+    40000,
+  );
+  assert.equal(plan.salary, 300000);
+  assert.equal(plan.other, 50000);
+  assert.equal(plan.fixed, 15000);
+  assert.equal(plan.variable, 20000);
+  assert.equal(plan.paid, 25000);
+  assert.equal(plan.available, 275000);
+  assert.equal(plan.covered, 225000);
+  assert.equal(monthlyPlan([], 100).available, -100);
+});
+
+test("limites alertam a partir de 80% e distinguem o excesso", () => {
+  assert.equal(limitStatus(100, 0), null);
+  assert.equal(limitStatus(7999, 10000), null);
+  assert.equal(limitStatus(8000, 10000), "warning");
+  assert.equal(limitStatus(10000, 10000), "reached");
+  assert.equal(limitStatus(10001, 10000), "exceeded");
+});
+
+test("projeção respeita salário, parcelas, fim da compra e exceções mensais", () => {
+  const plan = createSeries("p", purchase, false, { count: 2, paid: 0 });
+  const ledger = { ...empty, entries: [salary, plan] };
+  const january = rows(ledger, "2027-01");
+  assert.equal(monthlyPlan(january).installments, 5000);
+  assert.equal(monthlyPlan(january).available, 295000);
+  assert.equal(monthlyPlan(rows(ledger, "2027-02")).available, 300000);
+  const updated = change(
+    ledger,
+    january.find((i) => i.kind === "income"),
+    null,
+  );
+  assert.equal(monthlyPlan(rows(updated, "2027-01")).available, -5000);
 });
