@@ -34,8 +34,13 @@ function validEntry(e: Entry) {
 function record(value: unknown) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
-function validLimits(limits:Ledger["limits"]){
-  return record(limits) && Object.entries(limits).every(([key,n])=>categories.expense.includes(key)&&amount(n));
+function validLimits(limits: Ledger["limits"]) {
+  return (
+    record(limits) &&
+    Object.entries(limits).every(
+      ([key, n]) => categories.expense.includes(key) && amount(n),
+    )
+  );
 }
 export function decode(raw: string): Ledger {
   const data: Ledger = JSON.parse(raw);
@@ -43,10 +48,17 @@ export function decode(raw: string): Ledger {
   if (
     data.version !== 1 ||
     !validLimits(data.limits) ||
-    (data.goals!==undefined && (!record(data.goals)||Object.entries(data.goals).some(([month,n])=>!validMonth(month)||!amount(n)))) ||
+    (data.goals !== undefined &&
+      (!record(data.goals) ||
+        Object.entries(data.goals).some(
+          ([month, n]) => !validMonth(month) || !amount(n),
+        ))) ||
     !Array.isArray(data.entries) ||
-    (data.monthlyLimits!==undefined && (!record(data.monthlyLimits) ||
-      Object.entries(data.monthlyLimits).some(([month,limits])=>!validMonth(month)||!validLimits(limits))))
+    (data.monthlyLimits !== undefined &&
+      (!record(data.monthlyLimits) ||
+        Object.entries(data.monthlyLimits).some(
+          ([month, limits]) => !validMonth(month) || !validLimits(limits),
+        )))
   )
     throw Error();
   for (const s of data.entries) {

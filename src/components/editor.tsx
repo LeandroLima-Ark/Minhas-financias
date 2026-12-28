@@ -187,9 +187,17 @@ export function Editor({
           </select>
         </label>
         {!income && (
-          <label>Tipo de despesa no orçamento
-            <select name="costType" key={mode}
-              defaultValue={(item.fixed ?? (item.monthly || mode !== "single")) ? "fixed" : "variable"}>
+          <label>
+            Tipo de despesa no orçamento
+            <select
+              name="costType"
+              key={mode}
+              defaultValue={
+                (item.fixed ?? (item.monthly || mode !== "single"))
+                  ? "fixed"
+                  : "variable"
+              }
+            >
               <option value="fixed">Fixa</option>
               <option value="variable">Variável</option>
             </select>

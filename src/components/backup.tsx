@@ -49,9 +49,10 @@ export function Backup() {
               const entries = [...data.entries];
               const ids = new Set(entries.map((e) => e.id));
               const limits = { ...data.limits };
-              const goals={...data.goals};
-              const monthlyLimits = {...data.monthlyLimits};
-              let months = 0, targets=0;
+              const goals = { ...data.goals };
+              const monthlyLimits = { ...data.monthlyLimits };
+              let months = 0,
+                targets = 0;
               for (const key of sources) {
                 const raw = localStorage.getItem(key);
                 if (raw === null) continue;
@@ -62,11 +63,19 @@ export function Backup() {
                     ids.add(entry.id);
                   }
                 }
-                for(const [month,goal] of Object.entries(local.goals??{})){
-                  if(!goals[month]){goals[month]=goal;targets++}
+                for (const [month, goal] of Object.entries(local.goals ?? {})) {
+                  if (!goals[month]) {
+                    goals[month] = goal;
+                    targets++;
+                  }
                 }
-                for(const [month,plan] of Object.entries(local.monthlyLimits??{})){
-                  if(!monthlyLimits[month]){monthlyLimits[month]=plan;months++}
+                for (const [month, plan] of Object.entries(
+                  local.monthlyLimits ?? {},
+                )) {
+                  if (!monthlyLimits[month]) {
+                    monthlyLimits[month] = plan;
+                    months++;
+                  }
                 }
                 for (const [name, value] of Object.entries(local.limits))
                   limits[name] ??= value;
@@ -84,7 +93,11 @@ export function Backup() {
                     added +
                     " lançamento(s) e " +
                     budgets +
-                    " limite(s) gerais e "+months+" orçamento(s) e "+targets+" meta(s) para " +
+                    " limite(s) gerais e " +
+                    months +
+                    " orçamento(s) e " +
+                    targets +
+                    " meta(s) para " +
                     user.email +
                     "? Inclui o perfil sem login. Confirme apenas se os dados deste navegador forem seus. Os dados atuais da conta serão preservados.",
                 ) &&
