@@ -4,11 +4,9 @@ import { Movements } from "./movements";
 
 export function Agenda({
   list,
-  edit,
   create,
 }: {
   list: Row[];
-  edit: (r: Row) => void;
   create: (mode: "monthly" | "split") => void;
 }) {
   const [tab, setTab] = useState("Pendentes");
@@ -66,7 +64,7 @@ export function Agenda({
                 items.length > 0 && (
                   <section key={name} className="day">
                     <h2>{name}</h2>
-                    <Movements items={items} edit={edit} empty="" />
+                    <Movements items={items} empty="" />
                   </section>
                 ),
             )}
@@ -90,7 +88,6 @@ export function Agenda({
             </div>
             <Movements
               items={tab === "Fixas" ? fixed : plans}
-              edit={edit}
               empty={
                 tab === "Fixas"
                   ? "Sem lançamentos fixos neste mês."

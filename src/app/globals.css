@@ -460,8 +460,8 @@ progress {
 .history .movement:last-child {
   padding-bottom: 0;
 }
-.history .entry-action {
-  min-width: 84px;
+.movement:not(:has(.entry-action)) {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .entries {
   margin-top: 8px;

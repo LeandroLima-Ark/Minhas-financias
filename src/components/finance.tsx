@@ -23,7 +23,6 @@ import {
   totals,
   type Row,
 } from "@/lib/ledger";
-import Link from "next/link";
 import { useWorkspace } from "./workspace";
 import { Agenda } from "./agenda";
 import { Statement } from "./statement";
@@ -250,15 +249,14 @@ export function Finance({ view }: { view: keyof typeof titles }) {
                 </h2>
                 {list.length > 0 && (
                   <small>
-                    {list.length} {list.length === 1 ? "lançamento" : "lançamentos"}
+                    {list.length}{" "}
+                    {list.length === 1 ? "lançamento" : "lançamentos"}
                   </small>
                 )}
               </div>
-              <Link href="/extrato">Ver extrato</Link>
             </div>
             <Movements
               items={list}
-              edit={setItem}
               empty="Nenhuma receita ou despesa neste mês."
             />
           </section>
@@ -267,11 +265,7 @@ export function Finance({ view }: { view: keyof typeof titles }) {
       {view === "budget" && <Budget data={data} list={list} save={save} />}
       {view === "list" && <Statement key={month} list={list} edit={setItem} />}
       {view === "calendar" && (
-        <Agenda
-          list={list}
-          edit={setItem}
-          create={(mode) => create("expense", mode)}
-        />
+        <Agenda list={list} create={(mode) => create("expense", mode)} />
       )}
       {item && (
         <Editor

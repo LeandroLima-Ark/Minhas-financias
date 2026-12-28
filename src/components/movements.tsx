@@ -8,7 +8,7 @@ export function Movements({
   empty,
 }: {
   items: Row[];
-  edit: (r: Row) => void;
+  edit?: (r: Row) => void;
   empty: string;
 }) {
   const { data, save, saving } = useWorkspace();
@@ -34,27 +34,36 @@ export function Movements({
             : r.date === today
               ? "Vence hoje"
               : "Pendente";
+        const description = (
+          <>
+            <span>
+              <b>{r.title}</b>
+              {edit && <Pencil size={13} />}
+            </span>
+            <small>
+              {r.date.slice(8)}/{r.date.slice(5, 7)} · {r.category}
+              {r.installment
+                ? ` · Parcela ${r.installment.number}/${r.installment.count}`
+                : r.monthly
+                  ? " · Mensal"
+                  : ""}
+            </small>
+          </>
+        );
         return (
           <div className="movement" key={r.id}>
-            <button
-              type="button"
-              className="entry-info"
-              aria-label={"Editar " + r.title}
-              onClick={() => edit(r)}
-            >
-              <span>
-                <b>{r.title}</b>
-                <Pencil size={13} />
-              </span>
-              <small>
-                {r.date.slice(8)}/{r.date.slice(5, 7)} · {r.category}
-                {r.installment
-                  ? ` · Parcela ${r.installment.number}/${r.installment.count}`
-                  : r.monthly
-                    ? " · Mensal"
-                    : ""}
-              </small>
-            </button>
+            {edit ? (
+              <button
+                type="button"
+                className="entry-info"
+                aria-label={"Editar " + r.title}
+                onClick={() => edit(r)}
+              >
+                {description}
+              </button>
+            ) : (
+              <div className="entry-info">{description}</div>
+            )}
             <div className="entry-value">
               <b className={inc ? "positive" : "negative"}>
                 {inc ? "+" : "−"} {money(r.cents)}
@@ -63,20 +72,22 @@ export function Movements({
                 {status}
               </small>
             </div>
-            <button
-              className="entry-action"
-              disabled={saving}
-              title={
-                r.done
-                  ? "Marcar como pendente"
-                  : inc
-                    ? "Marcar como recebido"
-                    : "Marcar como pago"
-              }
-              onClick={() => save(change(data, r, { ...r, done: !r.done }))}
-            >
-              {r.done ? "Desfazer" : inc ? "Recebi" : "Paguei"}
-            </button>
+            {edit && (
+              <button
+                className="entry-action"
+                disabled={saving}
+                title={
+                  r.done
+                    ? "Marcar como pendente"
+                    : inc
+                      ? "Marcar como recebido"
+                      : "Marcar como pago"
+                }
+                onClick={() => save(change(data, r, { ...r, done: !r.done }))}
+              >
+                {r.done ? "Desfazer" : inc ? "Recebi" : "Paguei"}
+              </button>
+            )}
           </div>
         );
       })}
