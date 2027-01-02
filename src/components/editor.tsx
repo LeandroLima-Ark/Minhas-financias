@@ -255,7 +255,7 @@ export function Editor({
           />
         </label>
         {preview && (
-          <div role="status" className="rounded-xl bg-teal-950 p-3">
+          <div role="status" className="rounded-xl bg-emerald-950 p-3">
             <b className="positive">
               {total % plan.count > 0 && (
                 <>

@@ -14,15 +14,15 @@ import {
 } from "@/lib/ledger";
 
 const colors = [
-  "#70e5bf",
-  "#9e9aff",
-  "#5cbaff",
-  "#f8ad79",
-  "#ee82bd",
-  "#f5d471",
-  "#6fd7ee",
-  "#a6de78",
-  "#b7c2db",
+  "#63e6a0",
+  "#ffd15a",
+  "#66d5cf",
+  "#ff9665",
+  "#ed9ac1",
+  "#c8e66f",
+  "#8eaaf3",
+  "#d0a3ff",
+  "#b6c8b8",
 ];
 
 export function Budget({
@@ -188,7 +188,7 @@ export function Budget({
                   style={{
                     background: total
                       ? "conic-gradient(" + stops.join(",") + ")"
-                      : "#23324a",
+                      : "#254535",
                   }}
                 >
                   <div>
@@ -222,9 +222,9 @@ export function Budget({
                           style={{
                             color:
                               amount > limit
-                                ? "#ff91a1"
+                                ? "#ff9d88"
                                 : limitStatus(amount, limit)
-                                  ? "#f5c66c"
+                                  ? "#ffd465"
                                   : color,
                           }}
                           value={Math.min(amount, limit)}

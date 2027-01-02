@@ -97,7 +97,7 @@ function Login({ google }: { google: ProviderSettings }) {
     <main className="m-auto w-full max-w-md p-5">
       <form
         onSubmit={enter}
-        className="grid gap-5 rounded-3xl border border-slate-700 bg-slate-900 p-6"
+        className="grid gap-5 rounded-3xl border border-[var(--line)] bg-[var(--panel)] p-6"
       >
         <Brand />
         <h1 className="text-2xl font-bold">Entrar</h1>
@@ -118,7 +118,7 @@ function Login({ google }: { google: ProviderSettings }) {
         <label>
           E-mail
           <input
-            className="mt-2 block min-h-12 w-full rounded-xl border border-slate-600 bg-slate-950 px-3"
+            className="mt-2 block min-h-12 w-full rounded-xl border border-[var(--line)] px-3"
             type="email"
             name="email"
             autoComplete="email"

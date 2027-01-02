@@ -2,16 +2,17 @@
 
 :root {
   color-scheme: dark;
-  --accent: #a5b9ff;
-  --line: #26334b;
-  --panel: #101a2d;
-  --base: #070e1e;
+  --accent: #63e6a0;
+  --gold: #ffd45c;
+  --line: #264536;
+  --panel: #10271d;
+  --base: #07150f;
 }
 
 body {
   background:
-    radial-gradient(ellipse at top, #111f3b, transparent 560px), var(--base);
-  color: #f6f8ff;
+    radial-gradient(ellipse at top, #103623, transparent 560px), var(--base);
+  color: #f5faf3;
   font-family: system-ui, sans-serif;
 }
 
@@ -35,13 +36,13 @@ body:has(dialog[open]) {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 22px;
-  font-weight: 850;
-  letter-spacing: -1.1px;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
 }
-.brand svg {
-  color: var(--accent);
+.brand img {
+  box-shadow: 0 0 0 1px #62e69e36;
 }
 .site-header {
   background: var(--theme);
@@ -69,9 +70,9 @@ nav {
   justify-content: space-evenly;
   z-index: 20;
   padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
-  background: #0b1426;
+  background: #0a2017;
   border-top: 1px solid var(--line);
-  box-shadow: 0 -8px 24px #03091b66;
+  box-shadow: 0 -8px 24px #020d0866;
 }
 nav > * {
   display: flex;
@@ -82,13 +83,13 @@ nav > * {
   justify-content: center;
   gap: 4px;
   border-radius: 14px;
-  color: #adbbd3;
+  color: #b0c9b9;
   font-size: 12px;
   font-weight: 600;
 }
 nav > :is([aria-current], :hover) {
-  background: #1c2c50;
-  color: var(--accent);
+  background: #18442d;
+  color: var(--gold);
 }
 .page {
   padding: 22px clamp(12px, 4vw, 32px) calc(96px + env(safe-area-inset-bottom));
@@ -143,8 +144,8 @@ body {
   min-height: 48px;
   padding: 10px 16px;
   gap: 12px;
-  background: var(--accent);
-  color: #08122a;
+  background: var(--gold);
+  color: #112919;
   font-weight: 650;
   border-radius: 12px;
 }
@@ -191,13 +192,13 @@ h2 {
 .add,
 input:not([type="checkbox"]),
 select {
-  background: #0a1427;
-  border: 1px solid #30405a;
+  background: #0b1e16;
+  border: 1px solid #365645;
   border-radius: 10px;
 }
 .period {
   gap: 0;
-  color: #dae5f9;
+  color: #e6f4eb;
 }
 .period button,
 .add {
@@ -212,12 +213,13 @@ button:hover {
   filter: brightness(1.2);
 }
 .action:hover {
-  background: #99f7da;
+  background: #ffe58c;
   filter: none;
 }
 .panel,
 dialog {
   background: var(--panel);
+  box-shadow: 0 6px 20px #010b061c;
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 24px;
@@ -236,7 +238,7 @@ dialog {
   min-height: 173px;
 }
 .summary span {
-  color: #deebff;
+  color: #e3f4e8;
   font-weight: 550;
 }
 .badge {
@@ -244,16 +246,16 @@ dialog {
   height: 36px;
   padding: 7px;
   border-radius: 50%;
-  background: #214037;
+  background: #174731;
 }
 .badge.negative {
-  background: #412636;
+  background: #472d27;
 }
 .positive {
-  color: #70e5bf;
+  color: var(--accent);
 }
 .negative {
-  color: #ff91a1;
+  color: #ff9d88;
 }
 .summary strong {
   font-size: clamp(20px, 2.4vw, 30px);
@@ -265,15 +267,15 @@ dialog {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(115deg, #103536, #126059);
-  border-color: #28736d;
+  background: linear-gradient(115deg, #07452e, #09643b 72%, #087947);
+  border-color: #319363;
 }
 .hero > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  stroke: #7dfcdf44;
+  stroke: #ffe47c55;
   stroke-width: 0.85;
   fill: none;
   z-index: -1;
@@ -281,13 +283,22 @@ dialog {
 .hero span {
   height: 36px;
 }
+.summary .hero span,
+.plan-cards .hero h2 svg,
+.history h2 svg,
+.period button:nth-child(2) svg {
+  color: var(--gold);
+}
+.hero .negative {
+  color: #ffd2c6;
+}
 .hero small {
-  color: #bde8db;
+  color: #d0f6db;
 }
 small,
 .empty,
 .search {
-  color: #a5b6cf;
+  color: #abc5b5;
   font-size: 13px;
 }
 .empty {
@@ -314,7 +325,7 @@ dialog {
   max-height: 92dvh;
 }
 dialog::backdrop {
-  background: #020816c9;
+  background: #010e07cf;
   backdrop-filter: blur(5px);
 }
 input:not([type="checkbox"]),
@@ -337,7 +348,7 @@ input[type="checkbox"] {
 .choice[aria-pressed="true"] {
   color: var(--accent);
   border-color: var(--accent);
-  background: #153333;
+  background: #17402b;
 }
 .search {
   position: relative;
@@ -487,7 +498,7 @@ progress {
 }
 .entry-info svg {
   flex: none;
-  color: #91a4c4;
+  color: #99b5a4;
 }
 .entry-value {
   flex-direction: column;
@@ -495,7 +506,7 @@ progress {
   gap: 2px;
 }
 .entry-action {
-  background: #193147;
+  background: #17432b;
   color: var(--accent);
   padding: 10px;
   border-radius: 10px;
@@ -504,7 +515,7 @@ progress {
 }
 .entry-action[title="Marcar como pendente"] {
   background: transparent;
-  color: #bac8df;
+  color: #c1d3c8;
 }
 .heading h1 {
   display: block;
@@ -593,7 +604,7 @@ progress {
 }
 .day h2 {
   font-size: 15px;
-  color: #c3d6ef;
+  color: #cee7d5;
 }
 .day h2::first-letter {
   text-transform: uppercase;
@@ -701,11 +712,11 @@ progress {
   display: grid;
   gap: 8px;
   margin-top: 18px;
-  background: #302737;
+  background: #332c15;
   padding: 16px;
   border-radius: 14px;
-  color: #ffda96;
-  border: 1px solid #5a473d;
+  color: #ffda76;
+  border: 1px solid #62512c;
 }
 .limit-alerts .bar {
   font-size: 13px;
@@ -753,7 +764,7 @@ progress {
 }
 .projection-head {
   border: 0;
-  color: #a5b6cf;
+  color: #abc5b5;
   font-size: 13px;
   padding: 6px 0;
 }
@@ -762,7 +773,7 @@ progress {
   clip-path: inset(50%);
 }
 button.projection-row:hover {
-  background: #16253e;
+  background: #183827;
 }
 @media (max-width: 850px) {
   .projection-head {
@@ -825,9 +836,9 @@ button.projection-row:hover {
   transform: translateX(-50%);
   z-index: 30;
   pointer-events: none;
-  color: #ddfff5;
-  background: #13433d;
-  border: 1px solid #33897b;
+  color: #edfff2;
+  background: #134d31;
+  border: 1px solid #399866;
   padding: 12px 18px;
   border-radius: 12px;
   width: max-content;
