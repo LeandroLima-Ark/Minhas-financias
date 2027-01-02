@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/apple.png" },
+  icons: { icon: "/icons/icon.svg?v=2", apple: "/icons/apple.png?v=2" },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,5 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <path fill="#172b52" d="M0 0h512v512H0z"/>
-  <path fill="#a5b9ff" d="m256 86 185 107-185 107L71 193z"/>
-  <path fill="#e4edff" d="m124 263 132 76 132-76 53 31-185 107L71 294z"/>
+  <defs>
+    <linearGradient id="emerald" x2=".8" y2="1">
+      <stop stop-color="#159962"/>
+      <stop offset="1" stop-color="#01412c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fff4a8"/>
+      <stop offset=".5" stop-color="#ffda59"/>
+      <stop offset="1" stop-color="#f8b82c"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#emerald)" d="M0 0H512V512H0Z"/>
+  <circle cx="244" cy="282" r="163" fill="#003823" opacity=".6"/>
+  <circle cx="244" cy="269" r="162" fill="#d58b16"/>
+  <circle cx="244" cy="255" r="162" fill="url(#gold)"/>
+  <circle cx="244" cy="255" r="142" fill="none" stroke="#fff5bd" stroke-width="7" opacity=".8"/>
+  <path d="M244 145V183M244 326V365M295 195C265 167 188 174 188 217C188 263 300 241 300 294C300 340 222 346 188 315" fill="none" stroke="#06482f" stroke-width="36" stroke-linecap="round"/>
+  <path fill="#fffce4" stroke="#086841" stroke-width="13" stroke-linejoin="round" d="M384 48Q395 111 452 117Q395 126 384 186Q376 126 316 117Q376 111 384 48Z"/>
 </svg>

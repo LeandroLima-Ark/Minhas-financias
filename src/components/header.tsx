@@ -25,10 +25,10 @@ export function Brand() {
   return (
     <span className="brand">
       <Image
-        src="/icons/icon.svg"
+        src="/icons/icon.svg?v=2"
         alt=""
-        width={36}
-        height={36}
+        width={40}
+        height={40}
         unoptimized
         className="rounded-xl"
       />
